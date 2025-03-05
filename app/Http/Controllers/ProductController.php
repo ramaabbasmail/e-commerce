@@ -1,0 +1,303 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\ProductRequest;
+use App\Models\Product;
+use App\Models\ProductAttribute;
+use App\Models\ProductAttributeValue;
+use App\Models\ProductImage;
+use App\Traits\ApiResponseTrait;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
+class ProductController extends Controller
+{
+    use ApiResponseTrait;
+    /**
+     * Display a listing of the resource.
+     */
+
+
+    public function index(Request $request)
+    {
+        if ($request->filled('product_id')) {
+            $product = Product::with([
+                'category:id,name',
+                'images',
+                'attributes.values',
+                'reviews.user:id,name,email'
+            ])->select('id', 'title', 'price', 'rating', 'description', 'quantity', 'discount', 'category_id', 'created_at')
+                ->find($request->product_id);
+
+            if (!$product) {
+                return $this->errorResponse('product_not_found', 'luxury_market', 404);
+            }
+
+            return $this->successResponse([
+                'product' => [
+                    'id' => $product->id,
+                    'title' => $product->title,
+                    'original_price' => $product->price,
+                    'price_after_discount' => $product->price_after_discount,
+                    'discount' => $product->discount,
+                    'discount_amount' => $product->discount_amount,
+                    'quantity' => $product->quantity,
+                    'description' => $product->description,
+                    'rating' => $product->rating,
+                    'images' => $product->images->pluck('image_path'),
+                    'category' => $product->category,
+                    'created_at' => $product->created_at,
+                    'attributes' => $product->attributes->map(function ($attr) {
+                        return [
+                            'name_en' => $attr->name_en,
+                            'name_nl' => $attr->name_nl,
+                            'values' => $attr->values->map(function ($value) {
+                                return [
+                                    'text' => $value->text_value,
+                                    'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                                ];
+                            }),
+                        ];
+                    }),
+                    'reviews' => $product->reviews->map(function ($review) {
+                        return [
+                            'id' => $review->id,
+                            'user' => $review->user,
+                            'rating' => $review->rating,
+                            'comment' => $review->comment,
+                            'created_at' => $review->created_at,
+                        ];
+                    }),
+                ]
+            ], 'luxury_market', 'product_retrieved_successfully');
+        }
+
+        $query = Product::query();
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        if ($request->filled('price_min') && $request->filled('price_max')) {
+            $query->whereBetween('price', [$request->price_min, $request->price_max]);
+        } elseif ($request->filled('price_min')) {
+            $query->where('price', '>=', $request->price_min);
+        } elseif ($request->filled('price_max')) {
+            $query->where('price', '<=', $request->price_max);
+        }
+
+        if ($request->filled('date_added')) {
+            $query->whereDate('created_at', $request->date_added);
+        }
+
+        if ($request->filled('new_products') && $request->new_products) {
+            $query->where('created_at', '>=', now()->subDays(3))
+                ->orderBy('created_at', 'desc');
+        }
+
+        $products = $query->with([
+            'category:id,name',
+            'images',
+            'attributes.values',
+            'reviews.user:id,name,email'
+        ])
+            ->select('id', 'title', 'price', 'quantity', 'discount', 'description', 'category_id', 'rating', 'review_count', 'created_at');
+
+        if ($request->filled('paginate') && $request->paginate) {
+            $products = $products->paginate($request->get('per_page', 10));
+        } else {
+            $products = $products->get();
+        }
+
+        return $this->successResponse([
+            'products' => $products->map(function ($product) {
+                return [
+                    'id' => $product->id,
+                    'title' => $product->title,
+                    'original_price' => $product->price,
+                    'price_after_discount' => $product->price_after_discount,
+                    'discount' => $product->discount,
+                    'discount_amount' => $product->discount_amount,
+                    'quantity' => $product->quantity,
+                    'rating' => $product->rating,
+                    'description' => $product->description,
+                    'images' => $product->images->pluck('image_path'),
+                    'category' => $product->category,
+                    'attributes' => $product->attributes->map(function ($attr) {
+                        return [
+                            'name_en' => $attr->name_en,
+                            'name_nl' => $attr->name_nl,
+                            'values' => $attr->values->map(function ($value) {
+                                return [
+                                    'text' => $value->text_value,
+                                    'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                                ];
+                            }),
+                        ];
+                    }),
+                    'reviews' => $product->reviews->map(function ($review) {
+                        return [
+                            'id' => $review->id,
+                            'user' => $review->user,
+                            'rating' => $review->rating,
+                            'comment' => $review->comment,
+                            'created_at' => $review->created_at,
+                        ];
+                    }),
+                    'created_at' => $product->created_at,
+                ];
+            })
+        ], 'luxury_market', 'products_retrieved_successfully');
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        return view('luxurymarket::create');
+    }
+
+    public function store(ProductRequest $request)
+    {
+
+        $productData = $request->validated();
+        $product = Product::create($productData);
+
+        if (!empty($productData['attributes'])) {
+            foreach ($productData['attributes'] as $attr) {
+                $productAttribute = ProductAttribute::create([
+                    'product_id' => $product->id,
+                    'name_en' => $attr['name_en'] ?? null,
+                    'name_nl' => $attr['name_nl'] ?? null,
+                ]);
+
+                if (!empty($attr['value']) || !empty($attr['image'])) {
+                    $textValues = $attr['value'] ?? [];
+                    $images = $attr['image'] ?? [];
+
+                    // Ensure both arrays have the same length by filling missing elements with null
+                    $maxCount = max(count($textValues), count($images));
+                    $textValues = array_pad($textValues, $maxCount, null);
+                    $images = array_pad($images, $maxCount, null);
+
+                    foreach (range(0, $maxCount - 1) as $index) {
+                        $textValue = $textValues[$index];
+                        $imageFile = $images[$index];
+
+                        $imagePath = null;
+                        if ($imageFile instanceof \Illuminate\Http\UploadedFile) {
+                            $imagePath = $imageFile->store('attributes', 'public');
+                        }
+
+                        ProductAttributeValue::create([
+                            'product_attribute_id' => $productAttribute->id,
+                            'text_value' => $textValue,
+                            'image_path' => $imagePath,
+                        ]);
+                    }
+                }
+            }
+        }
+        if ($request->hasFile('images')) {
+            foreach ($request->file('images') as $image) {
+                $imagePath = $image->store('products', 'public');
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $imagePath,
+                ]);
+            }
+        }
+
+        return $this->successResponse(['product' => $product], 'luxury_market', 'product_created_successfully');
+    }
+
+
+
+    /**
+     * Show the specified resource.
+     */
+    public function show($id)
+    {
+        return view('luxurymarket::show');
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($id)
+    {
+        return view('luxurymarket::edit');
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $id)
+    {
+        $product = Product::findOrFail($id);
+        $productData = $request->all();
+
+        if ($request->has('colors')) {
+            $productData['colors'] = json_encode($request->colors);
+        }
+        if ($request->has('sizes')) {
+            $productData['sizes'] = json_encode($request->sizes);
+        }
+        $product->update($productData);
+
+        if ($request->has('removed_images')) {
+            ProductImage::whereIn('id', $request->removed_images)->delete();
+        }
+
+        if ($request->hasFile('new_images')) {
+            foreach ($request->file('new_images') as $image) {
+                $imagePath = $image->store('luxury_market/products', 'public');
+                ProductImage::create([
+                    'product_id' => $product->id,
+                    'image_path' => $imagePath,
+                ]);
+            }
+        }
+        return $this->successResponse(['product' => $product->load('images')], 'luxury_market', 'product_updated_successfully');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($id)
+    {
+        //
+    }
+    public function addDiscount(Request $request, $productId)
+    {
+        $validated = $request->validate([
+            'discount' => 'required|numeric|min:0|max:100',
+        ]);
+
+        $product = Product::find($productId);
+
+        if (!$product) {
+            return $this->errorResponse('product_not_found', 'luxury_market', 404);
+        }
+
+        $product->update(['discount' => $validated['discount']]);
+
+        return $this->successResponse(['product' => $product], 'luxury_market', 'discount_added_successfully');
+    }
+
+    public function removeDiscount($productId)
+    {
+        $product = Product::find($productId);
+
+        if (!$product) {
+            return $this->errorResponse('product_not_found', 'luxury_market', 404);
+        }
+
+        $product->update(['discount' => 0]);
+
+        return $this->successResponse(['product' => $product], 'luxury_market', 'discount_removed_successfully');
+    }
+}

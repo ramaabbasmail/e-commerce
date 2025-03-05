@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\UserAddress;
+use App\Models\ProductImage;
 use Illuminate\Http\Request;
 
-class UserAddressController extends Controller
+class ProductImageController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -34,7 +34,7 @@ class UserAddressController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(UserAddress $userAddress)
+    public function show(ProductImage $productImage)
     {
         //
     }
@@ -42,7 +42,7 @@ class UserAddressController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(UserAddress $userAddress)
+    public function edit(ProductImage $productImage)
     {
         //
     }
@@ -50,7 +50,7 @@ class UserAddressController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, UserAddress $userAddress)
+    public function update(Request $request, ProductImage $productImage)
     {
         //
     }
@@ -58,7 +58,7 @@ class UserAddressController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(UserAddress $userAddress)
+    public function destroy(ProductImage $productImage)
     {
         //
     }

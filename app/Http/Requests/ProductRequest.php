@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
+class ProductRequest extends FormRequest
+{
+    /**
+     * Get the validation rules that apply to the request.
+     */
+    public function rules(): array
+    {
+        return [
+            'category_id' => 'required|exists:categories,id',
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price' => 'required|numeric|min:0',
+            'quantity' => 'required|integer|min:1',
+
+            // Product Images (Required & Multiple)
+            'images' => 'required|array|min:1',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+
+            // Attributes (Optional)
+            'attributes' => 'nullable|array',
+            'attributes.*.name_en' => 'nullable|string|max:255',
+            'attributes.*.name_nl' => 'nullable|string|max:255',
+
+            // Attribute Text Values (Required if present)
+            'attributes.*.value' => 'sometimes|required|array|min:1',
+            'attributes.*.value.*' => 'string|max:255',
+
+            // Attribute Images (Optional & Multiple)
+            'attributes.*.image' => 'sometimes|array',
+            'attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ];
+    }
+
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Custom error messages.
+     */
+    public function messages()
+    {
+        return [
+            'category_id.required' => __('luxury_market.category_id_required'),
+            'category_id.exists' => __('luxury_market.category_id_invalid'),
+            'title.required' => __('luxury_market.title_required'),
+            'title.max' => __('luxury_market.title_max'),
+            'price.required' => __('luxury_market.price_required'),
+            'price.numeric' => __('luxury_market.price_numeric'),
+            'price.min' => __('luxury_market.price_min'),
+            'quantity.required' => __('luxury_market.quantity_required'),
+            'quantity.integer' => __('luxury_market.quantity_integer'),
+            'quantity.min' => __('luxury_market.quantity_min'),
+
+            // Product Images
+            'images.required' => __('luxury_market.images_required'),
+            'images.array' => __('luxury_market.images_array'),
+            'images.min' => __('luxury_market.images_min'),
+            'images.*.image' => __('luxury_market.image_invalid'),
+            'images.*.mimes' => __('luxury_market.image_format'),
+            'images.*.max' => __('luxury_market.image_max_size'),
+
+            // Attributes
+            'attributes.array' => __('luxury_market.attributes_array'),
+            'attributes.*.name_en.string' => __('luxury_market.attribute_name_string'),
+            'attributes.*.name_en.max' => __('luxury_market.attribute_name_max'),
+            'attributes.*.name_nl.string' => __('luxury_market.attribute_name_string'),
+            'attributes.*.name_nl.max' => __('luxury_market.attribute_name_max'),
+
+            // Attribute Text Values
+            'attributes.*.value.required' => __('luxury_market.attribute_value_required'),
+            'attributes.*.value.array' => __('luxury_market.attribute_value_array'),
+            'attributes.*.value.min' => __('luxury_market.attribute_value_min'),
+            'attributes.*.value.*.string' => __('luxury_market.attribute_value_string'),
+            'attributes.*.value.*.max' => __('luxury_market.attribute_value_max'),
+
+            // Attribute Images
+            'attributes.*.image.array' => __('luxury_market.attribute_image_array'),
+            'attributes.*.image.*.image' => __('luxury_market.attribute_image_invalid'),
+            'attributes.*.image.*.mimes' => __('luxury_market.attribute_image_format'),
+            'attributes.*.image.*.max' => __('luxury_market.attribute_image_max_size'),
+        ];
+    }
+
+    /**
+     * Handle failed validation.
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'success' => 0,
+            'message' => __('luxury_market.validation_failed'),
+            'result' => ['errors' => $validator->errors()],
+        ], 422));
+    }
+}

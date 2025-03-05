@@ -3,6 +3,10 @@
 use App\Http\Controllers\AddressController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Middleware\CheckAdminToken;
 use App\Http\Middleware\CheckPassportToken;
 use App\Http\Middleware\SetLocale;
 
@@ -14,6 +18,9 @@ Route::middleware(SetLocale::class)->group(function () {
     Route::post('/resetPassword-SpecialCode', [AuthController::class, 'resetPasswordWithSpecialCode']);
     Route::post('/forgetPassword', [AuthController::class, 'forgetPassword']);
 
+
+    Route::get('/categories', [CategoryController::class, 'index']);
+    Route::get('/products', [ProductController::class, 'index']);
 
 
     Route::middleware(CheckPassportToken::class)->group(function () {
@@ -30,5 +37,16 @@ Route::middleware(SetLocale::class)->group(function () {
 
         Route::post('/addresses', [AddressController::class, 'store']);
         Route::get('/addresses', [AddressController::class, 'index']);
+
+
+        Route::post('/products/{productId}/reviews', [ReviewController::class, 'store']);
     });
+});
+
+Route::middleware(CheckAdminToken::class)->group(function () {
+    Route::post('/categories', [CategoryController::class, 'store']);
+    Route::post('/products', [ProductController::class, 'store']);
+    Route::post('/products/{productId}', [ProductController::class, 'update']);
+    Route::post('/products/{productId}/discount', [ProductController::class, 'addDiscount']);
+    Route::delete('/products/{productId}/discount', [ProductController::class, 'removeDiscount']);
 });
