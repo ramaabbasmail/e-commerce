@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Passport\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    use SoftDeletes;
+
     use HasFactory, Notifiable, HasApiTokens;
 
     /**
@@ -22,8 +25,13 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'type',
+        'two_step_verification',
+        'phone_number',
+        'country',
+        'terms_accepted',
+        'email_verified_at',
     ];
-
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -33,7 +41,7 @@ class User extends Authenticatable
         'password',
         'remember_token',
     ];
-
+    protected $dates = ['deleted_at'];
     /**
      * Get the attributes that should be cast.
      *
@@ -41,9 +49,13 @@ class User extends Authenticatable
      */
     protected function casts(): array
     {
+
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'two_step_verification' => 'boolean',
+            'deleted_at' => 'datetime',
+
         ];
     }
 }
