@@ -36,7 +36,7 @@ class AuthController extends Controller
         $otpService = app(OtpService::class);
 
         $otp = $otpService->generateOtp($user->id);
-        $otpService->sendOtpEmail($user, $otp);
+        // $otpService->sendOtpEmail($user, $otp);
 
         return $this->successResponse([], 'auth', 'otp_sent');
     }
@@ -163,7 +163,7 @@ class AuthController extends Controller
         }
         $otpService = app(OtpService::class);
         $otp = $otpService->generateOtp($user->id);
-        $otpService->sendOtpEmail($user, $otp);
+        // $otpService->sendOtpEmail($user, $otp);
         return $this->successResponse([], 'auth', 'otp_sent');
     }
 
