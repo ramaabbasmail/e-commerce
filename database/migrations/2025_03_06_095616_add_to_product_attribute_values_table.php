@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('product_attribute_values', function (Blueprint $table) {
-            $table->decimal('price', 10, 2)->nullable()->after('image_path');
+            $table->decimal('price', 10, 2)->default(0.00)->after('image_path');
         });
     }
 
