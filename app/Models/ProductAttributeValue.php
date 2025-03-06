@@ -9,7 +9,7 @@ class ProductAttributeValue extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_attribute_id', 'text_value', 'image_path'];
+    protected $fillable = ['product_attribute_id', 'text_value', 'image_path', 'price'];
 
     public function attribute()
     {

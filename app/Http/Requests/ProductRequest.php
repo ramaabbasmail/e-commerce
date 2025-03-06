@@ -36,6 +36,10 @@ class ProductRequest extends FormRequest
             // Attribute Images (Optional & Multiple)
             'attributes.*.image' => 'sometimes|array',
             'attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+
+            'attributes.*.price' => 'sometimes|array',
+            'attributes.*.price.*' => 'nullable|numeric|min:0',
+
         ];
     }
 
@@ -91,6 +95,13 @@ class ProductRequest extends FormRequest
             'attributes.*.image.*.image' => __('luxury_market.attribute_image_invalid'),
             'attributes.*.image.*.mimes' => __('luxury_market.attribute_image_format'),
             'attributes.*.image.*.max' => __('luxury_market.attribute_image_max_size'),
+
+            'attributes.*.price.*.numeric' => __('luxury_market.attribute_price_numeric'),
+            'attributes.*.price.*.min' => __('luxury_market.attribute_price_min'),
+
+
+
+
         ];
     }
 

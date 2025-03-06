@@ -57,6 +57,8 @@ class ProductController extends Controller
                                 return [
                                     'text' => $value->text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                                    'price' => $value->price,
+
                                 ];
                             }),
                         ];
@@ -133,6 +135,7 @@ class ProductController extends Controller
                                 return [
                                     'text' => $value->text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                                    'price' => $value->price,
                                 ];
                             }),
                         ];
@@ -177,15 +180,17 @@ class ProductController extends Controller
                 if (!empty($attr['value']) || !empty($attr['image'])) {
                     $textValues = $attr['value'] ?? [];
                     $images = $attr['image'] ?? [];
+                    $prices = $attr['price'] ?? [];
 
-                    // Ensure both arrays have the same length by filling missing elements with null
                     $maxCount = max(count($textValues), count($images));
                     $textValues = array_pad($textValues, $maxCount, null);
                     $images = array_pad($images, $maxCount, null);
+                    $prices = array_pad($prices, $maxCount, null);
 
                     foreach (range(0, $maxCount - 1) as $index) {
                         $textValue = $textValues[$index];
                         $imageFile = $images[$index];
+                        $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
 
                         $imagePath = null;
                         if ($imageFile instanceof \Illuminate\Http\UploadedFile) {
@@ -196,6 +201,7 @@ class ProductController extends Controller
                             'product_attribute_id' => $productAttribute->id,
                             'text_value' => $textValue,
                             'image_path' => $imagePath,
+                            'price' => $priceValue,
                         ]);
                     }
                 }
