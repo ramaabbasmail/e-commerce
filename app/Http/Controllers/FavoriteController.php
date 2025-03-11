@@ -55,12 +55,12 @@ class FavoriteController extends Controller
             $existingFavorite->delete();
             return $this->successResponse([], 'luxury_market', 'favorite_removed');
         } else {
-            Favorite::create([
+            $Favorite = Favorite::create([
                 'user_id' => $user->id,
                 'favoritable_id' => $item->id,
                 'favoritable_type' => $model,
             ]);
-            return $this->successResponse([], 'luxury_market', 'favorite_added');
+            return $this->successResponse(['favorite' => $Favorite], 'luxury_market', 'favorite_added');
         }
     }
 
