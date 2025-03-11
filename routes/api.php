@@ -4,6 +4,7 @@ use App\Http\Controllers\AddressController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\CheckAdminToken;
@@ -40,6 +41,9 @@ Route::middleware(SetLocale::class)->group(function () {
 
 
         Route::post('/products/{productId}/reviews', [ReviewController::class, 'store']);
+
+        Route::post('favorites/toggle', [FavoriteController::class, 'toggleFavorite']);
+        Route::get('favorites', [FavoriteController::class, 'getFavorites']);
     });
 });
 

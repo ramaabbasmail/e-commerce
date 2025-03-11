@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\RegisterRequest;
+use App\Models\OtpCode;
 use App\Models\User;
 use App\Models\UserDevice;
 use App\Models\UserIdentifyCode;
@@ -11,6 +12,7 @@ use App\Traits\ApiResponseTrait;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -78,29 +80,64 @@ class AuthController extends Controller
 
     public function verifyOtpEndpoint(Request $request)
     {
-        $request->validate([
-            'otp' => 'required|numeric',
-            'email' => 'required|email'
+
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'otp' => 'required|digits:4',
         ]);
+
+        if ($validator->fails()) {
+            return $this->errorResponse(
+                'validation_failed',
+                'auth',
+                422,
+                ['errors' => $validator->errors()]
+            );
+        }
+
         $user = User::where('email', $request->email)->first();
 
         if (!$user) {
             return $this->errorResponse('user_not_found', 'auth', 404);
         }
+
         $otpService = app(OtpService::class);
 
-        if ($otpService->verifyOtp($user->id, $request->otp)) {
+        if (!$otpService->verifyOtp($user->id, $request->otp)) {
+            return $this->errorResponse('invalid_otp', 'auth', 400);
+        }
 
+        DB::beginTransaction();
+
+        try {
+
+            $otpCode = OtpCode::where('user_id', $user->id)
+                ->where('otp', $request->otp)
+                ->where('is_used', false)
+                ->where('expires_at', '>', now())
+                ->first();
+            $otpCode->update(['is_used' => true]);
             $token = $user->createToken('Access Token')->accessToken;
+
             $user->updateQuietly(['email_verified_at' => now()]);
+
+            DB::commit();
+
             return $this->successResponse([
                 'user' => $user,
                 'token' => $token,
             ], 'auth', 'otp_verified_and_login_success');
-        }
-        return $this->errorResponse('invalid_otp', 'auth', 400);
-    }
+        } catch (\Exception $e) {
+            DB::rollBack();
 
+            return $this->errorResponse(
+                'transaction_failed',
+                'auth',
+                500,
+                ['errors' => $e->getMessage()]
+            );
+        }
+    }
     public function logout()
     {
         $user = Auth::guard('api')->user();
@@ -183,7 +220,6 @@ class AuthController extends Controller
             );
         }
 
-
         $user = User::where('email', $request->email)->first();
         if (!$user) {
             return $this->errorResponse('user_not_found', 'auth', 404);
@@ -191,17 +227,39 @@ class AuthController extends Controller
 
         $otpService = app(OtpService::class);
 
-        if ($otpService->verifyOtp($user->id, $request->otp)) {
+        if (!$otpService->verifyOtp($user->id, $request->otp)) {
+            return $this->errorResponse('invalid_otp', 'auth', 400);
+        }
+
+        DB::beginTransaction();
+
+        try {
+
+            $otpCode = OtpCode::where('user_id', $user->id)
+                ->where('otp', $request->otp)
+                ->where('is_used', false)
+                ->where('expires_at', '>', now())
+                ->first();
+            $otpCode->update(['is_used' => true]);
+
             $special_code = Str::random(10);
             UserIdentifyCode::create([
                 'user_id' => $user->id,
                 'code' => $special_code,
                 'expires_at' => Carbon::now()->addHour(),
             ]);
-            return $this->successResponse(['special_code' => $special_code], 'auth', 'otp_verified');
-        }
+            DB::commit();
 
-        return $this->errorResponse('invalid_otp', 'auth', 400);
+            return $this->successResponse(['special_code' => $special_code], 'auth', 'otp_verified');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->errorResponse(
+                'transaction_failed',
+                'auth',
+                500,
+                ['errors' => $e->getMessage()]
+            );
+        }
     }
 
     public function resetPasswordWithSpecialCode(Request $request)

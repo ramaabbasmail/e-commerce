@@ -10,6 +10,7 @@ use App\Models\ProductAttributeValue;
 use App\Models\ProductImage;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ProductController extends Controller
@@ -167,57 +168,69 @@ class ProductController extends Controller
     {
 
         $productData = $request->validated();
-        $product = Product::create($productData);
+        DB::beginTransaction();
+        try {
+            $product = Product::create($productData);
 
-        if (!empty($productData['attributes'])) {
-            foreach ($productData['attributes'] as $attr) {
-                $productAttribute = ProductAttribute::create([
-                    'product_id' => $product->id,
-                    'name_en' => $attr['name_en'] ?? null,
-                    'name_nl' => $attr['name_nl'] ?? null,
-                ]);
+            if (!empty($productData['attributes'])) {
+                foreach ($productData['attributes'] as $attr) {
+                    $productAttribute = ProductAttribute::create([
+                        'product_id' => $product->id,
+                        'name_en' => $attr['name_en'] ?? null,
+                        'name_nl' => $attr['name_nl'] ?? null,
+                    ]);
 
-                if (!empty($attr['value']) || !empty($attr['image'])) {
-                    $textValues = $attr['value'] ?? [];
-                    $images = $attr['image'] ?? [];
-                    $prices = $attr['price'] ?? [];
+                    if (!empty($attr['value']) || !empty($attr['image'])) {
+                        $textValues = $attr['value'] ?? [];
+                        $images = $attr['image'] ?? [];
+                        $prices = $attr['price'] ?? [];
 
-                    $maxCount = max(count($textValues), count($images));
-                    $textValues = array_pad($textValues, $maxCount, null);
-                    $images = array_pad($images, $maxCount, null);
-                    $prices = array_pad($prices, $maxCount, null);
+                        $maxCount = max(count($textValues), count($images));
+                        $textValues = array_pad($textValues, $maxCount, null);
+                        $images = array_pad($images, $maxCount, null);
+                        $prices = array_pad($prices, $maxCount, null);
 
-                    foreach (range(0, $maxCount - 1) as $index) {
-                        $textValue = $textValues[$index];
-                        $imageFile = $images[$index];
-                        $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
+                        foreach (range(0, $maxCount - 1) as $index) {
+                            $textValue = $textValues[$index];
+                            $imageFile = $images[$index];
+                            $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
 
-                        $imagePath = null;
-                        if ($imageFile instanceof \Illuminate\Http\UploadedFile) {
-                            $imagePath = $imageFile->store('attributes', 'public');
+                            $imagePath = null;
+                            if ($imageFile instanceof \Illuminate\Http\UploadedFile) {
+                                $imagePath = $imageFile->store('attributes', 'public');
+                            }
+
+                            ProductAttributeValue::create([
+                                'product_attribute_id' => $productAttribute->id,
+                                'text_value' => $textValue,
+                                'image_path' => $imagePath,
+                                'price' => $priceValue,
+                            ]);
                         }
-
-                        ProductAttributeValue::create([
-                            'product_attribute_id' => $productAttribute->id,
-                            'text_value' => $textValue,
-                            'image_path' => $imagePath,
-                            'price' => $priceValue,
-                        ]);
                     }
                 }
             }
-        }
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $imagePath = $image->store('products', 'public');
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'image_path' => $imagePath,
-                ]);
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $image) {
+                    $imagePath = $image->store('products', 'public');
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => $imagePath,
+                    ]);
+                }
             }
-        }
+            DB::commit();
 
-        return $this->successResponse(['product' => $product], 'luxury_market', 'product_created_successfully');
+            return $this->successResponse(['product' => $product], 'luxury_market', 'product_created_successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->errorResponse(
+                'transaction_failed',
+                'luxury_market',
+                500,
+                ['errors' => $e->getMessage()]
+            );
+        }
     }
 
 

@@ -58,6 +58,15 @@ return [
     'attribute_name_max' => 'De attribuutnaam mag niet langer zijn dan :max tekens.',
     'attribute_value_required' =>  'De attribuutwaarde is verplicht.',
 
+    "transaction_failed" => "Transactie mislukt",
+    "validation_failed" => "Validatie mislukt",
+    "item_not_found" => "Item niet gevonden",
+    "no_item_with_this_id" => "Geen item gevonden met deze ID",
+    "favorite_removed" => "Favoriet verwijderd",
+    "favorite_added" => "Favoriet toegevoegd",
+    "favorites_retrieved_successfully" => "Favorieten succesvol opgehaald",
+
+
     '' => '',
     '' => '',
 

@@ -40,7 +40,7 @@ class OtpService
             ->first();
 
         if ($otpCode) {
-            $otpCode->update(['is_used' => true]);
+            //  $otpCode->update(['is_used' => true]);
             return true;
         }
 

@@ -58,6 +58,13 @@ return [
     'attribute_name_max' =>  'The attribute name may not be greater than :max characters.',
     'attribute_value_required' => 'The attribute value is required.',
 
+    "transaction_failed" => "Transaction failed",
+    "validation_failed" => "Validation failed",
+    "item_not_found" => "Item not found",
+    "no_item_with_this_id" => "No item found with this ID",
+    "favorite_removed" => "Favorite removed",
+    "favorite_added" => "Favorite added",
+    "favorites_retrieved_successfully" => "Favorites retrieved successfully",
     '' => '',
     '' => '',
 
