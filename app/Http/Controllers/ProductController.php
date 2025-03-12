@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
+use App\Models\Favorite;
 use App\Models\Product;
 use App\Models\ProductAttribute;
 use App\Models\ProductAttributeValue;
 use App\Models\ProductImage;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -23,6 +25,8 @@ class ProductController extends Controller
 
     public function index(Request $request)
     {
+        $user = Auth::guard('api')->user();
+
         if ($request->filled('product_id')) {
             $product = Product::with([
                 'category:id,name',
@@ -50,6 +54,10 @@ class ProductController extends Controller
                     'images' => $product->images->pluck('image_path'),
                     'category' => $product->category,
                     'created_at' => $product->created_at,
+                    'is_favorite' => $user ? Favorite::where('user_id', $user->id)
+                        ->where('favoritable_id', $product->id)
+                        ->where('favoritable_type', Product::class)
+                        ->exists() : null,
                     'attributes' => $product->attributes->map(function ($attr) {
                         return [
                             'name_en' => $attr->name_en,
@@ -115,7 +123,8 @@ class ProductController extends Controller
         }
 
         return $this->successResponse([
-            'products' => $products->map(function ($product) {
+            'products' => $products->map(function ($product) use ($user) {
+
                 return [
                     'id' => $product->id,
                     'title' => $product->title,
@@ -128,6 +137,10 @@ class ProductController extends Controller
                     'description' => $product->description,
                     'images' => $product->images->pluck('image_path'),
                     'category' => $product->category,
+                    'is_favorite' => $user ? Favorite::where('user_id', $user->id)
+                        ->where('favoritable_id', $product->id)
+                        ->where('favoritable_type', Product::class)
+                        ->exists() : null,
                     'attributes' => $product->attributes->map(function ($attr) {
                         return [
                             'name_en' => $attr->name_en,

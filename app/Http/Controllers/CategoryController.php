@@ -7,7 +7,9 @@ use App\Http\Requests\CategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Traits\ApiResponseTrait;
-
+use Illuminate\Support\Facades\Auth;
+use App\Models\Favorite;
+use App\Models\Product;
 
 class CategoryController extends Controller
 {
@@ -15,8 +17,11 @@ class CategoryController extends Controller
     /**
      * Display a listing of the resource.
      */
+
     public function index(Request $request)
     {
+        $user = Auth::guard('api')->user();
+
         $categories = Category::with('products:id,category_id,title,price,quantity,created_at', 'products.images')
             ->select('id', 'name', 'image_path');
 
@@ -26,8 +31,35 @@ class CategoryController extends Controller
             $categories = $categories->get();
         }
 
-        return $this->successResponse(['categories' => $categories], 'luxury_market', 'categories_retrieved_successfully');
+        return $this->successResponse([
+            'categories' => $categories->map(function ($category) use ($user) {
+                return [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'image_path' => $category->image_path,
+                    'is_favorite' => $user ? Favorite::where('user_id', $user->id)
+                        ->where('favoritable_id', $category->id)
+                        ->where('favoritable_type', Category::class)
+                        ->exists() : null,
+                    'products' => $category->products->map(function ($product) use ($user) {
+                        return [
+                            'id' => $product->id,
+                            'title' => $product->title,
+                            'price' => $product->price,
+                            'quantity' => $product->quantity,
+                            'created_at' => $product->created_at,
+                            'is_favorite' => $user ? Favorite::where('user_id', $user->id)
+                                ->where('favoritable_id', $product->id)
+                                ->where('favoritable_type', Product::class)
+                                ->exists() : null,
+                            'images' => $product->images->pluck('image_path'),
+                        ];
+                    }),
+                ];
+            })
+        ], 'luxury_market', 'categories_retrieved_successfully');
     }
+
 
     /**
      * Show the form for creating a new resource.
