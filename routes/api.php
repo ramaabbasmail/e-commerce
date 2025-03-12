@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\FavoriteController;
+use App\Http\Controllers\ImageSliderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\CheckAdminToken;
@@ -21,7 +22,10 @@ Route::middleware(SetLocale::class)->group(function () {
 
 
     Route::get('/categories', [CategoryController::class, 'index']);
+
     Route::get('/products', [ProductController::class, 'index']);
+
+    Route::get('sliders', [ImageSliderController::class, 'index']);
 
 
     Route::middleware(CheckPassportToken::class)->group(function () {
@@ -53,4 +57,7 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::post('/products/{productId}', [ProductController::class, 'update']);
     Route::post('/products/{productId}/discount', [ProductController::class, 'addDiscount']);
     Route::delete('/products/{productId}/discount', [ProductController::class, 'removeDiscount']);
+
+    Route::post('slider/store', [ImageSliderController::class, 'store']);
+    Route::patch('slider/deactivate/{id}', [ImageSliderController::class, 'deactivate']);
 });

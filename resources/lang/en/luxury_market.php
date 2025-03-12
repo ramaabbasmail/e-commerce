@@ -65,6 +65,11 @@ return [
     "favorite_removed" => "Favorite removed",
     "favorite_added" => "Favorite added",
     "favorites_retrieved_successfully" => "Favorites retrieved successfully",
+
+    "slider_deactivated_successfully" => "Slider deactivated successfully",
+    "slider_added_successfully" => "Slider added successfully",
+    "sliders_retrieved_successfully" => "Sliders retrieved successfully",
+
     '' => '',
     '' => '',
 

@@ -66,7 +66,9 @@ return [
     "favorite_added" => "Favoriet toegevoegd",
     "favorites_retrieved_successfully" => "Favorieten succesvol opgehaald",
 
-
+    "slider_deactivated_successfully" => "Slider succesvol gedeactiveerd",
+    "slider_added_successfully" => "Slider succesvol toegevoegd",
+    "sliders_retrieved_successfully" => "Sliders succesvol opgehaald",
     '' => '',
     '' => '',
 
