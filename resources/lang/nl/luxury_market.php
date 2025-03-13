@@ -69,6 +69,12 @@ return [
     "slider_deactivated_successfully" => "Slider succesvol gedeactiveerd",
     "slider_added_successfully" => "Slider succesvol toegevoegd",
     "sliders_retrieved_successfully" => "Sliders succesvol opgehaald",
+
+    'category_updated_successfully' => 'Categorie succesvol bijgewerkt.',
+    'category_update_failed' => 'Bijwerken van categorie mislukt.',
+
+    'category_deleted_successfully' => 'Categorie succesvol verwijderd.',
+    'category_delete_failed' => 'Verwijderen van categorie mislukt.',
     '' => '',
     '' => '',
 

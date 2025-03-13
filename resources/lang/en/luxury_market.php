@@ -70,6 +70,17 @@ return [
     "slider_added_successfully" => "Slider added successfully",
     "sliders_retrieved_successfully" => "Sliders retrieved successfully",
 
+
+    'category_name_required' => 'The category name is required.',
+    'category_name_unique' => 'This category name already exists.',
+    'category_image_invalid' => 'The uploaded file must be an image.',
+    'category_updated_successfully' => 'Category updated successfully.',
+    'category_update_failed' => 'Category update failed.',
+    'validation_failed' => 'Validation failed.',
+
+    'category_deleted_successfully' => 'Category deleted successfully.',
+    'category_delete_failed' => 'Category deletion failed.',
+
     '' => '',
     '' => '',
 

@@ -53,6 +53,10 @@ Route::middleware(SetLocale::class)->group(function () {
 
 Route::middleware(CheckAdminToken::class)->group(function () {
     Route::post('/categories', [CategoryController::class, 'store']);
+    Route::post('/categories/{category}', [CategoryController::class, 'update']);
+    Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
+
+
     Route::post('/products', [ProductController::class, 'store']);
     Route::post('/products/{productId}', [ProductController::class, 'update']);
     Route::post('/products/{productId}/discount', [ProductController::class, 'addDiscount']);

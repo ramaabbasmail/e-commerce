@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Favorite;
 use App\Models\Product;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class CategoryController extends Controller
 {
@@ -92,6 +95,32 @@ class CategoryController extends Controller
     {
         return view('luxurymarket::show');
     }
+    public function update(UpdateCategoryRequest $request, Category $category)
+    {
+        DB::beginTransaction();
+
+        try {
+            if ($request->hasFile('image')) {
+                if ($category->image_path) {
+                    Storage::disk('public')->delete($category->image_path);
+                }
+
+                $imagePath = $request->file('image')->store('luxury_market/categories', 'public');
+                $category->image_path = $imagePath;
+            }
+
+            $category->update([
+                'name' => $request->input('name'),
+            ]);
+
+            DB::commit();
+
+            return $this->successResponse(['category' => $category], 'luxury_market', 'category_updated_successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->errorResponse('luxury_market', 'category_update_failed', 500);
+        }
+    }
 
     /**
      * Show the form for editing the specified resource.
@@ -101,19 +130,32 @@ class CategoryController extends Controller
         return view('luxurymarket::edit');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
 
     /**
      * Remove the specified resource from storage.
      */
+
+
     public function destroy($id)
     {
-        //
+        DB::beginTransaction();
+
+        try {
+            $category = Category::findOrFail($id);
+
+            if ($category->image_path) {
+                Storage::disk('public')->delete($category->image_path);
+            }
+
+            $category->delete();
+
+            DB::commit();
+
+            return $this->successResponse([], 'luxury_market', 'category_deleted_successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return $this->errorResponse('luxury_market', 'category_delete_failed', 500);
+        }
     }
 }
