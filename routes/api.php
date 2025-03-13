@@ -4,6 +4,7 @@ use App\Http\Controllers\AddressController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ImageSliderController;
 use App\Http\Controllers\ProductController;
@@ -64,4 +65,9 @@ Route::middleware(CheckAdminToken::class)->group(function () {
 
     Route::post('slider/store', [ImageSliderController::class, 'store']);
     Route::patch('slider/deactivate/{id}', [ImageSliderController::class, 'deactivate']);
+
+    Route::post('/coupons', [CouponController::class, 'store']);
+    Route::get('/coupons', [CouponController::class, 'index']);
+    Route::patch('/coupons/{id}/deactivate', [CouponController::class, 'deactivate']);
+    Route::put('/coupons/{id}', [CouponController::class, 'update']);
 });
