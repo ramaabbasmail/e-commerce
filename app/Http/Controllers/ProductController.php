@@ -111,7 +111,9 @@ class ProductController extends Controller
             $query->where('created_at', '>=', now()->subDays(3))
                 ->orderBy('created_at', 'desc');
         }
-
+        if ($request->filled('has_discount') && $request->has_discount == 1) {
+            $query->where('discount', '>', 0);
+        }
         $products = $query->with([
             'category:id,name',
             'images',
