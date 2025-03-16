@@ -123,9 +123,9 @@ class ProductController extends Controller
             ->select('id', 'title', 'price', 'quantity', 'discount', 'description', 'category_id', 'rating', 'review_count', 'created_at');
 
         if ($request->filled('paginate') && $request->paginate) {
-            $products = $products->paginate($request->get('per_page', 10));
+            $products = $products->orderBy('created_at', 'asc')->paginate($request->get('per_page', 10));
         } else {
-            $products = $products->get();
+            $products = $products->orderBy('created_at', 'asc')->get();
         }
 
         return $this->successResponse([
