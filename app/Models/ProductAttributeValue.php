@@ -4,13 +4,21 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class ProductAttributeValue extends Model
 {
-    use HasFactory;
 
+    use HasFactory, SoftDeletes;
     protected $fillable = ['product_attribute_id', 'text_value', 'image_path', 'price'];
+    protected $dates = ['deleted_at'];
+    protected function casts(): array
+    {
+        return [
 
+            'deleted_at' => 'datetime',
+        ];
+    }
     public function attribute()
     {
         return $this->belongsTo(ProductAttribute::class);

@@ -459,35 +459,58 @@ class ProductController extends Controller
      */
     public function destroy($id)
     {
-        //
-    }
-    public function addDiscount(Request $request, $productId)
-    {
-        $validated = $request->validate([
-            'discount' => 'required|numeric|min:0|max:100',
-        ]);
+        DB::beginTransaction();
 
-        $product = Product::find($productId);
+        try {
+            $product = Product::findOrFail($id);
 
-        if (!$product) {
-            return $this->errorResponse('product_not_found', 'luxury_market', 404);
+            $product->delete();
+
+            ProductImage::where('product_id', $product->id)->delete();
+            ProductAttributeValue::whereIn('product_attribute_id', ProductAttribute::where('product_id', $product->id)->pluck('id'))->delete();
+            ProductAttribute::where('product_id', $product->id)->delete();
+
+            DB::commit();
+
+            return $this->successResponse([], 'luxury_market', 'product_soft_deleted_successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->errorResponse(
+                'transaction_failed',
+                'luxury_market',
+                500,
+                ['errors' => $e->getMessage()]
+            );
         }
-
-        $product->update(['discount' => $validated['discount']]);
-
-        return $this->successResponse(['product' => $product], 'luxury_market', 'discount_added_successfully');
     }
 
-    public function removeDiscount($productId)
-    {
-        $product = Product::find($productId);
+    // public function addDiscount(Request $request, $productId)
+    // {
+    //     $validated = $request->validate([
+    //         'discount' => 'required|numeric|min:0|max:100',
+    //     ]);
 
-        if (!$product) {
-            return $this->errorResponse('product_not_found', 'luxury_market', 404);
-        }
+    //     $product = Product::find($productId);
 
-        $product->update(['discount' => 0]);
+    //     if (!$product) {
+    //         return $this->errorResponse('product_not_found', 'luxury_market', 404);
+    //     }
 
-        return $this->successResponse(['product' => $product], 'luxury_market', 'discount_removed_successfully');
-    }
+    //     $product->update(['discount' => $validated['discount']]);
+
+    //     return $this->successResponse(['product' => $product], 'luxury_market', 'discount_added_successfully');
+    // }
+
+    // public function removeDiscount($productId)
+    // {
+    //     $product = Product::find($productId);
+
+    //     if (!$product) {
+    //         return $this->errorResponse('product_not_found', 'luxury_market', 404);
+    //     }
+
+    //     $product->update(['discount' => 0]);
+
+    //     return $this->successResponse(['product' => $product], 'luxury_market', 'discount_removed_successfully');
+    // }
 }

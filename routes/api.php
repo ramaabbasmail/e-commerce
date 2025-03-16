@@ -60,6 +60,8 @@ Route::middleware(CheckAdminToken::class)->group(function () {
 
     Route::post('/products', [ProductController::class, 'store']);
     Route::post('/products/{productId}', [ProductController::class, 'update']);
+    Route::delete('/products/{productId}', [ProductController::class, 'destroy']);
+
     Route::post('/products/{productId}/discount', [ProductController::class, 'addDiscount']);
     Route::delete('/products/{productId}/discount', [ProductController::class, 'removeDiscount']);
 
