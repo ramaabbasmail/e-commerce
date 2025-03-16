@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Favorite;
 use App\Models\Product;
 use App\Models\ProductAttribute;
@@ -14,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
@@ -51,7 +53,7 @@ class ProductController extends Controller
                     'quantity' => $product->quantity,
                     'description' => $product->description,
                     'rating' => $product->rating,
-                    'images' => $product->images->pluck('image_path'),
+                    'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
                     'created_at' => $product->created_at,
                     'is_favorite' => $user ? Favorite::where('user_id', $user->id)
@@ -60,10 +62,12 @@ class ProductController extends Controller
                         ->exists() : null,
                     'attributes' => $product->attributes->map(function ($attr) {
                         return [
+                            'id' => $attr->id,
                             'name_en' => $attr->name_en,
                             'name_nl' => $attr->name_nl,
                             'values' => $attr->values->map(function ($value) {
                                 return [
+                                    'id' => $value->id,
                                     'text' => $value->text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
                                     'price' => $value->price,
@@ -267,33 +271,183 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, $id)
+    public function update(UpdateProductRequest $request, $id)
     {
-        $product = Product::findOrFail($id);
-        $productData = $request->all();
+        DB::beginTransaction();
 
-        if ($request->has('colors')) {
-            $productData['colors'] = json_encode($request->colors);
-        }
-        if ($request->has('sizes')) {
-            $productData['sizes'] = json_encode($request->sizes);
-        }
-        $product->update($productData);
+        try {
+            $product = Product::findOrFail($id);
+            $productData = $request->validated();
 
-        if ($request->has('removed_images')) {
-            ProductImage::whereIn('id', $request->removed_images)->delete();
-        }
+            $originalPrice = $productData['original_price'] ?? $product->original_price;
+            $priceAfterDiscount = $productData['price_after_discount'] ?? $product->price_after_discount;
 
-        if ($request->hasFile('new_images')) {
-            foreach ($request->file('new_images') as $image) {
-                $imagePath = $image->store('luxury_market/products', 'public');
-                ProductImage::create([
-                    'product_id' => $product->id,
-                    'image_path' => $imagePath,
-                ]);
+
+            $discountAmount = 0;
+            $discountPercentage = 0.00;
+
+            if ($originalPrice > 0 && $priceAfterDiscount > 0 && $priceAfterDiscount < $originalPrice) {
+                $discountAmount = $originalPrice - $priceAfterDiscount;
+                $discountPercentage = round(($discountAmount / $originalPrice) * 100, 2); // Ensure decimal(5,2) format
             }
+
+            $product->update(array_filter([
+                'title' => $productData['title'] ?? $product->title,
+                'price' => $originalPrice,
+                'discount' => $discountPercentage,
+                'quantity' => $productData['quantity'] ?? $product->quantity,
+                'description' => $productData['description'] ?? $product->description,
+                'category_id' => $productData['category_id'] ?? $product->category_id,
+            ], fn($value) => !is_null($value)));
+
+            if (!empty($productData['deleted_images'])) {
+                $imagesToDelete = ProductImage::whereIn('id', $productData['deleted_images'])
+                    ->where('product_id', $product->id)
+                    ->get();
+
+                foreach ($imagesToDelete as $image) {
+                    Storage::disk('public')->delete($image->image_path);
+                    $image->delete();
+                }
+            }
+
+
+            if ($request->hasFile('images')) {
+                foreach ($request->file('images') as $image) {
+                    $imagePath = $image->store('products', 'public');
+                    ProductImage::create([
+                        'product_id' => $product->id,
+                        'image_path' => $imagePath,
+                    ]);
+                }
+            }
+
+            if (!empty($productData['deleted_attributes'])) {
+                ProductAttribute::whereIn('id', $productData['deleted_attributes'])
+                    ->where('product_id', $product->id)
+                    ->delete();
+            }
+
+            if (!empty($productData['deleted_values'])) {
+                ProductAttributeValue::whereIn('id', $productData['deleted_values'])
+                    ->delete();
+            }
+
+            if (!empty($productData['attributes'])) {
+                foreach ($productData['attributes'] as $attr) {
+                    $attribute = ProductAttribute::find($attr['id']);
+                    if ($attribute) {
+                        $attribute->update(array_filter([
+                            'name_en' => array_key_exists('name_en', $attr) ? $attr['name_en'] : $attribute->name_en,
+                            'name_nl' => array_key_exists('name_nl', $attr) ? $attr['name_nl'] : $attribute->name_nl,
+                        ], fn($value) => !is_null($value)));
+                    }
+
+
+                    if (!empty($attr['values'])) {
+                        foreach ($attr['values'] as $valueData) {
+                            $attributeValue = ProductAttributeValue::find($valueData['id']);
+                            if ($attributeValue) {
+                                $attributeValue->update(array_filter([
+                                    'text_value' => array_key_exists('text', $valueData) ? $valueData['text'] : $attributeValue->text_value,
+                                    'price' => array_key_exists('price', $valueData) ? $valueData['price'] : $attributeValue->price,
+                                ], fn($value) => !is_null($value)));
+
+
+                                if (array_key_exists('image', $valueData)) {
+                                    if ($valueData['image'] === null) {
+
+                                        if (!empty($attributeValue->image_path)) {
+                                            Storage::disk('public')->delete($attributeValue->image_path);
+                                        }
+                                        $attributeValue->update(['image_path' => null]);
+                                    } elseif ($valueData['image'] instanceof \Illuminate\Http\UploadedFile) {
+
+                                        if (!empty($attributeValue->image_path)) {
+                                            Storage::disk('public')->delete($attributeValue->image_path);
+                                        }
+                                        $imagePath = $valueData['image']->store('attributes', 'public');
+                                        $attributeValue->update(['image_path' => $imagePath]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!empty($productData['new_values'])) {
+                foreach ($productData['new_values'] as $newValue) {
+                    if (!empty($newValue['attribute_id'])) {
+                        $attribute = ProductAttribute::find($newValue['attribute_id']);
+                        if ($attribute) {
+                            $textValue = $newValue['text'] ?? null;
+                            $priceValue = is_numeric($newValue['price']) ? $newValue['price'] : null;
+                            $imagePath = null;
+
+                            if (!empty($newValue['image']) && $newValue['image'] instanceof \Illuminate\Http\UploadedFile) {
+                                $imagePath = $newValue['image']->store('attributes', 'public');
+                            }
+
+                            ProductAttributeValue::create([
+                                'product_attribute_id' => $attribute->id,
+                                'text_value' => $textValue,
+                                'image_path' => $imagePath,
+                                'price' => $priceValue,
+                            ]);
+                        }
+                    }
+                }
+            }
+            if (!empty($productData['new_attributes'])) {
+                foreach ($productData['new_attributes'] as $attr) {
+                    $productAttribute = ProductAttribute::create([
+                        'product_id' => $product->id,
+                        'name_en' => $attr['name_en'] ?? null,
+                        'name_nl' => $attr['name_nl'] ?? null,
+                    ]);
+
+                    if (!empty($attr['value']) || !empty($attr['image'])) {
+                        $textValues = $attr['value'] ?? [];
+                        $images = $attr['image'] ?? [];
+                        $prices = $attr['price'] ?? [];
+
+                        $maxCount = max(count($textValues), count($images));
+                        $textValues = array_pad($textValues, $maxCount, null);
+                        $images = array_pad($images, $maxCount, null);
+                        $prices = array_pad($prices, $maxCount, null);
+
+                        foreach (range(0, $maxCount - 1) as $index) {
+                            $textValue = $textValues[$index];
+                            $imageFile = $images[$index];
+                            $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
+
+                            $imagePath = null;
+                            if ($imageFile instanceof \Illuminate\Http\UploadedFile) {
+                                $imagePath = $imageFile->store('attributes', 'public');
+                            }
+
+                            ProductAttributeValue::create([
+                                'product_attribute_id' => $productAttribute->id,
+                                'text_value' => $textValue,
+                                'image_path' => $imagePath,
+                                'price' => $priceValue,
+                            ]);
+                        }
+                    }
+                }
+            }
+            DB::commit();
+
+            return $this->successResponse(['product' => $product], 'luxury_market', 'product_updated_successfully');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return $this->errorResponse(
+                'transaction_failed',
+                'luxury_market',
+                500,
+                ['errors' => $e->getMessage()]
+            );
         }
-        return $this->successResponse(['product' => $product->load('images')], 'luxury_market', 'product_updated_successfully');
     }
 
     /**
