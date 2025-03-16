@@ -141,7 +141,7 @@ class ProductController extends Controller
                     'quantity' => $product->quantity,
                     'rating' => $product->rating,
                     'description' => $product->description,
-                    'images' => $product->images->pluck('image_path'),
+                    'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
                     'is_favorite' => $user ? Favorite::where('user_id', $user->id)
                         ->where('favoritable_id', $product->id)
@@ -149,10 +149,12 @@ class ProductController extends Controller
                         ->exists() : null,
                     'attributes' => $product->attributes->map(function ($attr) {
                         return [
+                            'id' => $attr->id,
                             'name_en' => $attr->name_en,
                             'name_nl' => $attr->name_nl,
                             'values' => $attr->values->map(function ($value) {
                                 return [
+                                    'id' => $value->id,
                                     'text' => $value->text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
                                     'price' => $value->price,
