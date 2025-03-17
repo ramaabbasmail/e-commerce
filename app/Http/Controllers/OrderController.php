@@ -201,7 +201,8 @@ class OrderController extends Controller
         ])
             ->whereIn('order_status', ['completed'])
             ->orWhereIn('payment_status', ['paid'])
-            ->latest();
+            ->orderBy('created_at', 'desc');
+
 
         if ($request->has('user_id')) {
             $query->where('user_id', $request->user_id);
@@ -256,7 +257,9 @@ class OrderController extends Controller
             ->whereIn('order_status', ['completed'])
             ->orWhereIn('payment_status', ['paid'])
             ->where('user_id', $user->id)
-            ->latest();
+            ->orderBy('created_at', 'desc');
+
+
 
 
         $orders = $query->paginate($request->get('per_page', 10));
