@@ -24,4 +24,15 @@ return [
     'end_date_required' => 'End date is required and must be a valid date.',
     'is_active_invalid' => 'Invalid value for active status. It must be true or false.',
 
+    'coupon_verified_successfully' => 'Coupon applied successfully.',
+    'coupon_invalid' => 'The coupon code is invalid or expired.',
+
+    'discount_type_required' => 'The discount type is required.',
+    'discount_type_invalid' => 'The discount type must be either "percentage" or "fixed".',
+    'discount_value_required' => 'The discount value is required.',
+    'discount_value_numeric' => 'The discount value must be a numeric value.',
+    'discount_fixed_invalid' => 'The fixed discount amount must be at least 1.',
+    'discount_percentage_invalid' => 'The percentage discount must be between 1 and 100.',
+
+
 ];

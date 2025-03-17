@@ -23,5 +23,13 @@ return [
     'end_date_required' => 'Einddatum is verplicht en moet een geldige datum zijn.',
     'is_active_invalid' => 'Ongeldige waarde voor de actieve status. Het moet waar of onwaar zijn.',
 
+    'coupon_verified_successfully' => 'Coupon succesvol toegepast.',
+    'coupon_invalid' => 'De kortingscode is ongeldig of verlopen.',
 
+    'discount_type_required' => 'Het kortingssoort is verplicht.',
+    'discount_type_invalid' => 'Het kortingssoort moet "percentage" of "vast bedrag" zijn.',
+    'discount_value_required' => 'De kortingswaarde is verplicht.',
+    'discount_value_numeric' => 'De kortingswaarde moet een numerieke waarde zijn.',
+    'discount_fixed_invalid' => 'Het vaste kortingsbedrag moet minimaal 1 zijn.',
+    'discount_percentage_invalid' => 'De percentagekorting moet tussen 1 en 100 zijn.',
 ];

@@ -1,0 +1,21 @@
+<?php
+return [
+    'order_created_successfully' => 'Order created successfully. Redirecting to payment.',
+    'transaction_failed' => 'Transaction failed. Please try again.',
+    'payment_status_updated_successfully' => 'Payment status updated successfully.',
+    'order_not_found' => 'Order not found.',
+    'payment_not_found' => 'Payment not found.',
+    'validation_failed' => 'Validation failed. Please check the provided data.',
+    'address_id_required' => 'The address field is required.',
+    'address_id_invalid' => 'The selected address is invalid.',
+    'coupon_id_invalid' => 'The selected coupon is invalid.',
+    'items_required' => 'At least one item must be added to the order.',
+    'items_array' => 'The items field must be an array.',
+    'items_min' => 'You must add at least one product to your order.',
+    'product_id_required' => 'A product is required.',
+    'product_id_invalid' => 'The selected product is invalid.',
+    'product_value_id_invalid' => 'The selected product variant is invalid.',
+    'quantity_required' => 'The quantity field is required.',
+    'quantity_integer' => 'The quantity must be an integer.',
+    'quantity_min' => 'The quantity must be at least 1.',
+];

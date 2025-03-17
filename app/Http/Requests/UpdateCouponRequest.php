@@ -23,6 +23,19 @@ class UpdateCouponRequest extends FormRequest
                 Rule::unique('coupons')->ignore($couponId),
             ],
             'start_date' => 'nullable|date|after_or_equal:today',
+            'discount_type' => ['nullable', Rule::in(['percentage', 'amount'])],
+            'discount_value' => [
+                'nullable',
+                'numeric',
+                function ($attribute, $value, $fail) {
+                    if (request('discount_type') === 'percentage' && ($value < 1 || $value > 100)) {
+                        $fail(__('coupons.discount_percentage_invalid'));
+                    } elseif (request('discount_type') === 'amount' && $value < 1) {
+                        $fail(__('coupons.discount_fixed_invalid'));
+                    }
+                }
+            ],
+
             'end_date' => [
                 'nullable',
                 'date',
@@ -48,6 +61,7 @@ class UpdateCouponRequest extends FormRequest
             'code.unique' => __('coupons.code_unique'),
             'start_date.after_or_equal' => __('coupons.start_date_invalid'),
             'end_date.date' => __('coupons.end_date_required'),
+            'discount_type.in' => __('coupons.discount_type_invalid'),
             'is_active.boolean' => __('coupons.is_active_invalid'),
         ];
     }

@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ImageSliderController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Middleware\CheckAdminToken;
@@ -28,6 +29,9 @@ Route::middleware(SetLocale::class)->group(function () {
 
     Route::get('sliders', [ImageSliderController::class, 'index']);
 
+    Route::post('/coupons/verify', [OrderController::class, 'verifyCoupon']);
+
+    Route::post('/payment/success', [OrderController::class, 'paymentSuccess']);
 
     Route::middleware(CheckPassportToken::class)->group(function () {
 
@@ -49,6 +53,8 @@ Route::middleware(SetLocale::class)->group(function () {
 
         Route::post('favorites/toggle', [FavoriteController::class, 'toggleFavorite']);
         Route::get('favorites', [FavoriteController::class, 'getFavorites']);
+
+        Route::post('/orders', [OrderController::class, 'store']);
     });
 });
 

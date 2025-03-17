@@ -38,6 +38,10 @@ class CouponController extends Controller
                 'code' => $request->input('code'),
                 'start_date' => $request->input('start_date'),
                 'end_date' => $request->input('end_date'),
+                'discount_type' => $request->input('discount_type'),
+                'discount_value' => $request->input('discount_value'),
+
+
             ]);
 
             DB::commit();
@@ -78,6 +82,9 @@ class CouponController extends Controller
                 'code' => $request->input('code', $coupon->code),
                 'start_date' => $request->input('start_date', $coupon->start_date),
                 'end_date' => $request->input('end_date', $coupon->end_date),
+                'discount_type' => $request->input('discount_type', $coupon->discount_type),
+                'discount_value' => $request->input('discount_value', $coupon->discount_value),
+
                 'is_active' => $request->has('is_active') ? $request->input('is_active') : $coupon->is_active,
             ], fn($value) => !is_null($value)));
 
