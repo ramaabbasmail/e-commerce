@@ -49,6 +49,7 @@ class OrderController extends Controller
             'original_price' => $request->cart_total,
             'discount_amount' => $discountAmount,
             'price_after_discount' => $newTotal,
+            'coupon_id' => $coupon->id,
         ], 'coupons', 'coupon_verified_successfully');
     }
 
@@ -66,6 +67,7 @@ class OrderController extends Controller
                 $attributeValue = !empty($item['product_value_id']) ? ProductAttributeValue::find($item['product_value_id']) : null;
 
                 $price = $product->price + ($attributeValue ? $attributeValue->price : 0);
+
                 $cartTotal += $price * $item['quantity'];
             }
 
@@ -86,6 +88,7 @@ class OrderController extends Controller
 
             $finalTotal = max(0, $cartTotal - $discountAmount);
 
+            error_log($finalTotal);
 
             $order = Order::create([
                 'user_id' => $user->id,
