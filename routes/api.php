@@ -55,6 +55,7 @@ Route::middleware(SetLocale::class)->group(function () {
         Route::get('favorites', [FavoriteController::class, 'getFavorites']);
 
         Route::post('/orders', [OrderController::class, 'store']);
+        Route::get('/myorders', [OrderController::class, 'myOrders']);
     });
 });
 
@@ -78,4 +79,6 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::get('/coupons', [CouponController::class, 'index']);
     Route::patch('/coupons/{id}/deactivate', [CouponController::class, 'deactivate']);
     Route::put('/coupons/{id}', [CouponController::class, 'update']);
+
+    Route::get('/orders', [OrderController::class, 'index']);
 });
