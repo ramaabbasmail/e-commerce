@@ -20,10 +20,12 @@ class StoreOrderRequest extends FormRequest
             'coupon_id' => 'nullable|exists:coupons,id',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
-            'items.*.product_value_id' => 'nullable|exists:product_attribute_values,id',
+            'items.*.product_value_ids' => 'nullable|array', // ✅ Ensure product_value_ids is an array
+            'items.*.product_value_ids.*' => 'exists:product_attribute_values,id', // ✅ Validate each value inside array
             'items.*.quantity' => 'required|integer|min:1',
         ];
     }
+
     public function messages()
     {
         return [
@@ -35,12 +37,14 @@ class StoreOrderRequest extends FormRequest
             'items.min' => __('orders.items_min'),
             'items.*.product_id.required' => __('orders.product_id_required'),
             'items.*.product_id.exists' => __('orders.product_id_invalid'),
-            'items.*.product_value_id.exists' => __('orders.product_value_id_invalid'),
+            'items.*.product_value_ids.array' => __('orders.product_value_ids_array'), // ✅ New validation message
+            'items.*.product_value_ids.*.exists' => __('orders.product_value_id_invalid'), // ✅ Validate each value
             'items.*.quantity.required' => __('orders.quantity_required'),
             'items.*.quantity.integer' => __('orders.quantity_integer'),
             'items.*.quantity.min' => __('orders.quantity_min'),
         ];
     }
+
     protected function failedValidation(Validator $validator)
     {
         throw new HttpResponseException(response()->json([

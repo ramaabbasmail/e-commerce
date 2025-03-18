@@ -64,12 +64,16 @@ class OrderController extends Controller
 
             foreach ($orderData['items'] as $item) {
                 $product = Product::findOrFail($item['product_id']);
-                $attributeValue = !empty($item['product_value_id']) ? ProductAttributeValue::find($item['product_value_id']) : null;
+                $attributeValues = !empty($item['product_value_ids'])
+                    ? ProductAttributeValue::whereIn('id', $item['product_value_ids'])->get()
+                    : collect();
 
-                $price = $product->price + ($attributeValue ? $attributeValue->price : 0);
+
+                $price = $product->price + $attributeValues->sum('price');
 
                 $cartTotal += $price * $item['quantity'];
             }
+
 
             $discountAmount = 0;
             if (!empty($orderData['coupon_id'])) {
@@ -88,7 +92,6 @@ class OrderController extends Controller
 
             $finalTotal = max(0, $cartTotal - $discountAmount);
 
-            error_log($finalTotal);
 
             $order = Order::create([
                 'user_id' => $user->id,
@@ -101,19 +104,29 @@ class OrderController extends Controller
                 'payment_status' => 'unpaid',
             ]);
 
-
             foreach ($orderData['items'] as $item) {
-                $attributeValue = !empty($item['product_value_id']) ? ProductAttributeValue::find($item['product_value_id']) : null;
-                $price = $attributeValue ? $attributeValue->price : Product::findOrFail($item['product_id'])->price;
+                $product = Product::findOrFail($item['product_id']);
+                $attributeValues = !empty($item['product_value_ids'])
+                    ? ProductAttributeValue::whereIn('id', $item['product_value_ids'])->get()
+                    : collect();
 
-                OrderItem::create([
+                $price = $product->price + $attributeValues->sum('price');
+
+
+                $orderItem = OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item['product_id'],
-                    'product_value_id' => $item['product_value_id'] ?? null,
                     'quantity' => $item['quantity'],
                     'price' => $price,
                 ]);
+
+
+                if ($attributeValues->isNotEmpty()) {
+                    $orderItem->productValues()->attach($attributeValues->pluck('id')->toArray()); // ✅ FIX: Use attach() instead of sync()
+                }
             }
+
+
 
             $payment = Mollie::api()->payments->create([
                 "amount" => [
@@ -127,6 +140,7 @@ class OrderController extends Controller
                     "order_id" => $order->id,
                 ],
             ]);
+
 
             $order->update(['payment_id' => $payment->id]);
 
@@ -146,6 +160,7 @@ class OrderController extends Controller
             );
         }
     }
+
 
     public function paymentSuccess(Request $request)
     {

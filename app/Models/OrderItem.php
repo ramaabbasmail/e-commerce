@@ -27,8 +27,10 @@ class OrderItem extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function productValue()
+    public function productValues()
     {
-        return $this->belongsTo(ProductAttributeValue::class, 'product_value_id');
+        return $this->belongsToMany(ProductAttributeValue::class, 'order_item_values', 'order_item_id', 'product_value_id')
+            ->withPivot('created_at')
+            ->withTimestamps();
     }
 }
