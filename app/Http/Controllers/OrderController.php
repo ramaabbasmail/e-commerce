@@ -200,12 +200,14 @@ class OrderController extends Controller
         $query = Order::with([
             'user:id,name,email',
             'items.product:id,title,price',
-            'items.productValue:id,text_value,price'
+            'items.productValue:id,text_value,image_path,price,product_attribute_id',
+            'items.productValue.attribute:id,name_en,name_nl',
         ])
-            ->whereIn('order_status', ['completed'])
-            ->orWhereIn('payment_status', ['paid'])
+            ->where(function ($q) {
+                $q->where('order_status', 'completed')
+                    ->orWhere('payment_status', 'paid');
+            })
             ->orderBy('created_at', 'desc');
-
 
         if ($request->has('user_id')) {
             $query->where('user_id', $request->user_id);
@@ -235,12 +237,12 @@ class OrderController extends Controller
                                 'title' => $item->product->title,
                                 'price' => $item->product->price,
                             ],
-                            'attribute' => $item->productValue ? [
-                                'id' => $item->productValue->id,
-                                'en_attribute_name' => $item->attribute->name_en,
-                                'nl_attribute_name' => $item->attribute->name_nl,
+                            'attribute' => $item->productValue && $item->productValue->attribute ? [
+                                'id' => $item->productValue->attribute->id,
+                                'en_attribute_name' => $item->productValue->attribute->name_en,
+                                'nl_attribute_name' => $item->productValue->attribute->name_nl,
                                 'text' => $item->productValue->text_value,
-                                'image' => $item->productValue->image_path,
+                                'image' => $item->productValue->image_path ? asset('storage/' . $item->productValue->image_path) : null,
                                 'price' => $item->productValue->price,
                             ] : null,
                             'quantity' => $item->quantity,
