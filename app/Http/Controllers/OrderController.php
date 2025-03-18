@@ -215,8 +215,6 @@ class OrderController extends Controller
         $query = Order::with([
             'user:id,name,email',
             'items.product:id,title,price',
-            'items.productValue',
-
         ])
             ->where(function ($q) {
                 $q->where('order_status', 'completed')
@@ -229,7 +227,6 @@ class OrderController extends Controller
         }
 
         $orders = $query->paginate($request->get('per_page', 10));
-
 
         return $this->successResponse([
             'orders' => $orders->map(function ($order) {
@@ -247,26 +244,38 @@ class OrderController extends Controller
                     'payment_status' => $order->payment_status,
                     'created_at' => $order->created_at,
                     'items' => $order->items->map(function ($item) {
+
+                        $attributeValues = DB::table('order_item_values')
+                            ->where('order_item_id', $item->id)
+                            ->pluck('product_value_id');
+                        $attributeDetails = ProductAttributeValue::whereIn('id', $attributeValues)
+                            ->with('attribute:id,name_en,name_nl')
+                            ->get();
+
                         return [
                             'product' => [
                                 'id' => $item->product->id,
                                 'title' => $item->product->title,
                                 'price' => $item->product->price,
                             ],
-                            'attribute' => $item->productValue ? [
-                                'id' => $item->productValue->id,
-                                'text' => $item->productValue->text_value,
-                                'image' => $item->productValue->image_path ? asset('storage/' . $item->productValue->image_path) : null,
-                                'price' => $item->productValue->price,
-                            ] : null,
+                            'attributes' => $attributeDetails->map(function ($value) {
+                                return [
+                                    'id' => $value->id,
+                                    'attribute_name_en' => $value->attribute ? $value->attribute->name_en : null,
+                                    'attribute_name_nl' => $value->attribute ? $value->attribute->name_nl : null,
+                                    'text' => $value->text_value,
+                                    'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                                    'price' => $value->price,
+                                ];
+                            }),
                             'quantity' => $item->quantity,
-
                         ];
                     }),
                 ];
             })
         ], 'orders', 'completed_orders_retrieved_successfully');
     }
+
 
     public function myOrders(Request $request)
     {
