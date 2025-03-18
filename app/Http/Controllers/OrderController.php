@@ -200,8 +200,8 @@ class OrderController extends Controller
         $query = Order::with([
             'user:id,name,email',
             'items.product:id,title,price',
-            'items.productValue:id,text_value,image_path,price,product_attribute_id',
-            'items.productValue.attribute:id,name_en,name_nl',
+            'items.productValue',
+
         ])
             ->where(function ($q) {
                 $q->where('order_status', 'completed')
@@ -214,6 +214,7 @@ class OrderController extends Controller
         }
 
         $orders = $query->paginate($request->get('per_page', 10));
+
 
         return $this->successResponse([
             'orders' => $orders->map(function ($order) {
@@ -237,16 +238,14 @@ class OrderController extends Controller
                                 'title' => $item->product->title,
                                 'price' => $item->product->price,
                             ],
-                            'attribute' => $item->productValue && $item->productValue->attribute ? [
-                                'id' => $item->productValue->attribute->id,
-                                'en_attribute_name' => $item->productValue->attribute->name_en,
-                                'nl_attribute_name' => $item->productValue->attribute->name_nl,
+                            'attribute' => $item->productValue ? [
+                                'id' => $item->productValue->id,
                                 'text' => $item->productValue->text_value,
                                 'image' => $item->productValue->image_path ? asset('storage/' . $item->productValue->image_path) : null,
                                 'price' => $item->productValue->price,
                             ] : null,
                             'quantity' => $item->quantity,
-                            'item_price' => $item->price,
+
                         ];
                     }),
                 ];
