@@ -237,7 +237,10 @@ class OrderController extends Controller
                             ],
                             'attribute' => $item->productValue ? [
                                 'id' => $item->productValue->id,
+                                'en_attribute_name' => $item->attribute->name_en,
+                                'nl_attribute_name' => $item->attribute->name_nl,
                                 'text' => $item->productValue->text_value,
+                                'image' => $item->productValue->image_path,
                                 'price' => $item->productValue->price,
                             ] : null,
                             'quantity' => $item->quantity,
