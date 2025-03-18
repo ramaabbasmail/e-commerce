@@ -121,7 +121,7 @@ class OrderController extends Controller
                     "value" => number_format($finalTotal, 2, '.', ''),
                 ],
                 "description" => "Order #{$order->id}",
-                "redirectUrl" => "https://phpstack-1239567-5311521.cloudwaysapps.com", // ✅ Redirect to frontend
+                "redirectUrl" => "https://phpstack-1239567-5311521.cloudwaysapps.com",
                 "webhookUrl" => url("/api/payment/success"),
                 "metadata" => [
                     "order_id" => $order->id,

@@ -17,7 +17,8 @@ class Order extends Model
         'total_price',
         'discount_amount',
         'final_price',
-        'status',
+        'payment_status',
+        'order_status',
         'payment_id'
     ];
 
