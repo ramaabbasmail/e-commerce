@@ -296,16 +296,27 @@ class OrderController extends Controller
     public function myOrders(Request $request)
     {
         $user = Auth::guard('api')->user();
+
         if (!$user) {
             return $this->errorResponse('user_not_authenticated', 'orders', 401);
         }
 
         $query = Order::with([
             'items.product:id,title,price',
-        ])
-            ->where('user_id', $user->id)
-            ->orderBy('created_at', 'desc');
+        ])->where('user_id', $user->id);
 
+
+        if ($request->has('id')) {
+            $order = $query->find($request->id);
+
+            if (!$order) {
+                return $this->errorResponse('order_not_found', 'orders', 404);
+            }
+
+            return $this->successResponse([
+                'order' => $this->formatOrderResponse($order)
+            ], 'orders', 'order_retrieved_successfully');
+        }
 
         if ($request->has('status')) {
             $query->where('order_status', $request->status);
