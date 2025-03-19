@@ -209,18 +209,32 @@ class OrderController extends Controller
             'payment_status' => $order->payment_status,
         ], 'orders', 'payment_status_updated_successfully');
     }
-
     public function index(Request $request)
     {
         $query = Order::with([
             'user:id,name,email',
             'items.product:id,title,price',
         ])
-            ->where(function ($q) {
-                $q->where('order_status', 'completed')
-                    ->orWhere('payment_status', 'paid');
-            })
             ->orderBy('created_at', 'desc');
+
+        // ✅ If ID is provided, get that order (even if not completed/paid)
+        if ($request->has('id')) {
+            $order = $query->find($request->id);
+
+            if (!$order) {
+                return $this->errorResponse('order_not_found', 'orders', 404);
+            }
+
+            return $this->successResponse([
+                'order' => $this->formatOrderResponse($order)
+            ], 'orders', 'order_retrieved_successfully');
+        }
+
+        // ✅ If no ID is provided, filter completed/paid orders
+        $query->where(function ($q) {
+            $q->where('order_status', 'completed')
+                ->orWhere('payment_status', 'paid');
+        });
 
         if ($request->has('user_id')) {
             $query->where('user_id', $request->user_id);
@@ -229,105 +243,78 @@ class OrderController extends Controller
         $orders = $query->paginate($request->get('per_page', 10));
 
         return $this->successResponse([
-            'orders' => $orders->map(function ($order) {
-                return [
-                    'id' => $order->id,
-                    'user' => [
-                        'id' => $order->user->id,
-                        'name' => $order->user->name,
-                        'email' => $order->user->email,
-                    ],
-                    'total_price' => $order->total_price,
-                    'discount_amount' => $order->discount_amount,
-                    'final_price' => $order->final_price,
-                    'order_status' => $order->order_status,
-                    'payment_status' => $order->payment_status,
-                    'created_at' => $order->created_at,
-                    'items' => $order->items->map(function ($item) {
-
-                        $attributeValues = DB::table('order_item_values')
-                            ->where('order_item_id', $item->id)
-                            ->pluck('product_value_id');
-                        $attributeDetails = ProductAttributeValue::whereIn('id', $attributeValues)
-                            ->with('attribute:id,name_en,name_nl')
-                            ->get();
-
-                        return [
-                            'product' => [
-                                'id' => $item->product->id,
-                                'title' => $item->product->title,
-                                'price' => $item->product->price,
-                            ],
-                            'attributes' => $attributeDetails->map(function ($value) {
-                                return [
-                                    'id' => $value->id,
-                                    'attribute_name_en' => $value->attribute ? $value->attribute->name_en : null,
-                                    'attribute_name_nl' => $value->attribute ? $value->attribute->name_nl : null,
-                                    'text' => $value->text_value,
-                                    'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
-                                    'price' => $value->price,
-                                ];
-                            }),
-                            'quantity' => $item->quantity,
-                        ];
-                    }),
-                ];
-            })
+            'orders' => $orders->map(fn($order) => $this->formatOrderResponse($order))
         ], 'orders', 'completed_orders_retrieved_successfully');
     }
 
+    private function formatOrderResponse($order)
+    {
+        return [
+            'id' => $order->id,
+            'user' => [
+                'id' => $order->user->id,
+                'name' => $order->user->name,
+                'email' => $order->user->email,
+            ],
+            'total_price' => $order->total_price,
+            'discount_amount' => $order->discount_amount,
+            'final_price' => $order->final_price,
+            'order_status' => $order->order_status,
+            'payment_status' => $order->payment_status,
+            'created_at' => $order->created_at,
+            'items' => $order->items->map(function ($item) {
+                $attributeValues = DB::table('order_item_values')
+                    ->where('order_item_id', $item->id)
+                    ->pluck('product_value_id');
+
+                $attributeDetails = ProductAttributeValue::whereIn('id', $attributeValues)
+                    ->with('attribute:id,name_en,name_nl')
+                    ->get();
+
+                return [
+                    'product' => [
+                        'id' => $item->product->id,
+                        'title' => $item->product->title,
+                        'price' => $item->product->price,
+                    ],
+                    'attributes' => $attributeDetails->map(function ($value) {
+                        return [
+                            'id' => $value->id,
+                            'attribute_name_en' => optional($value->attribute)->name_en,
+                            'attribute_name_nl' => optional($value->attribute)->name_nl,
+                            'text' => $value->text_value,
+                            'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
+                            'price' => $value->price,
+                        ];
+                    }),
+                    'quantity' => $item->quantity,
+                ];
+            }),
+        ];
+    }
 
     public function myOrders(Request $request)
     {
         $user = Auth::guard('api')->user();
+        if (!$user) {
+            return $this->errorResponse('user_not_authenticated', 'orders', 401);
+        }
+
         $query = Order::with([
-            'user:id,name,email',
             'items.product:id,title,price',
-            'items.productValue:id,text_value,price'
         ])
-            ->whereIn('order_status', ['completed'])
-            ->orWhereIn('payment_status', ['paid'])
             ->where('user_id', $user->id)
             ->orderBy('created_at', 'desc');
 
 
-
+        if ($request->has('status')) {
+            $query->where('order_status', $request->status);
+        }
 
         $orders = $query->paginate($request->get('per_page', 10));
 
         return $this->successResponse([
-            'orders' => $orders->map(function ($order) {
-                return [
-                    'id' => $order->id,
-                    'user' => [
-                        'id' => $order->user->id,
-                        'name' => $order->user->name,
-                        'email' => $order->user->email,
-                    ],
-                    'total_price' => $order->total_price,
-                    'discount_amount' => $order->discount_amount,
-                    'final_price' => $order->final_price,
-                    'order_status' => $order->order_status,
-                    'payment_status' => $order->payment_status,
-                    'created_at' => $order->created_at,
-                    'items' => $order->items->map(function ($item) {
-                        return [
-                            'product' => [
-                                'id' => $item->product->id,
-                                'title' => $item->product->title,
-                                'price' => $item->product->price,
-                            ],
-                            'attribute' => $item->productValue ? [
-                                'id' => $item->productValue->id,
-                                'text' => $item->productValue->text_value,
-                                'price' => $item->productValue->price,
-                            ] : null,
-                            'quantity' => $item->quantity,
-                            'item_price' => $item->price,
-                        ];
-                    }),
-                ];
-            })
-        ], 'orders', 'completed_orders_retrieved_successfully');
+            'orders' => $orders->map(fn($order) => $this->formatOrderResponse($order))
+        ], 'orders', 'user_orders_retrieved_successfully');
     }
 }
