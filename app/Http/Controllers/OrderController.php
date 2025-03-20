@@ -217,7 +217,7 @@ class OrderController extends Controller
         ])
             ->orderBy('created_at', 'desc');
 
-        // ✅ If ID is provided, get that order (even if not completed/paid)
+
         if ($request->has('id')) {
             $order = $query->find($request->id);
 
@@ -230,7 +230,6 @@ class OrderController extends Controller
             ], 'orders', 'order_retrieved_successfully');
         }
 
-        // ✅ If no ID is provided, filter completed/paid orders
         $query->where(function ($q) {
             $q->where('order_status', 'completed')
                 ->orWhere('payment_status', 'paid');
