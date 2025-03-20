@@ -55,6 +55,10 @@ class Product extends Model
     {
         return $query->where('quantity', '>', 0);
     }
+    public function sections()
+    {
+        return $this->belongsToMany(Section::class, 'product_section');
+    }
 
     public function images()
     {

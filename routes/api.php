@@ -10,6 +10,7 @@ use App\Http\Controllers\ImageSliderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SectionController;
 use App\Http\Middleware\CheckAdminToken;
 use App\Http\Middleware\CheckPassportToken;
 use App\Http\Middleware\SetLocale;
@@ -28,6 +29,8 @@ Route::middleware(SetLocale::class)->group(function () {
     Route::get('/products', [ProductController::class, 'index']);
 
     Route::get('sliders', [ImageSliderController::class, 'index']);
+
+    Route::get('/sections', [SectionController::class, 'index']);
 
     Route::post('/coupons/verify', [OrderController::class, 'verifyCoupon']);
 
@@ -81,4 +84,7 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::put('/coupons/{id}', [CouponController::class, 'update']);
 
     Route::get('/orders', [OrderController::class, 'index']);
+
+    Route::post('/sections', [SectionController::class, 'store']);
+    Route::put('/sections/{id}', [SectionController::class, 'update']);
 });
