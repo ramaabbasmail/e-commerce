@@ -75,4 +75,15 @@ class SectionController extends Controller
 
         return $this->successResponse(['section' => $section->load('products')], 'sections', 'section_updated_successfully');
     }
+
+    public function destroy($id)
+    {
+        $section = Section::findOrFail($id);
+
+        $section->products()->detach();
+
+        $section->delete();
+
+        return $this->successResponse([], 'sections', 'section_deleted_successfully');
+    }
 }

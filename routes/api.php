@@ -87,4 +87,5 @@ Route::middleware(CheckAdminToken::class)->group(function () {
 
     Route::post('/sections', [SectionController::class, 'store']);
     Route::put('/sections/{id}', [SectionController::class, 'update']);
+    Route::delete('/sections/{id}', [SectionController::class, 'destroy']);
 });
