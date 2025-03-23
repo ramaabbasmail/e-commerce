@@ -7,6 +7,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\ImageSliderController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReviewController;
@@ -36,6 +37,8 @@ Route::middleware(SetLocale::class)->group(function () {
 
     Route::post('/payment/success', [OrderController::class, 'paymentSuccess']);
 
+    Route::post('/notifications/test', [NotificationController::class, 'testStore']);
+
     Route::middleware(CheckPassportToken::class)->group(function () {
 
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -59,6 +62,9 @@ Route::middleware(SetLocale::class)->group(function () {
 
         Route::post('/orders', [OrderController::class, 'store']);
         Route::get('/myorders', [OrderController::class, 'myOrders']);
+
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::post('/mark-as-read', [NotificationController::class, 'markAsRead']);
     });
 });
 

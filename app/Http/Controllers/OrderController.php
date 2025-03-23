@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreOrderRequest;
+use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
@@ -185,6 +186,12 @@ class OrderController extends Controller
             $order->update([
                 'order_status' => 'canceled',
                 'payment_status' => 'failed',
+            ]);
+            Notification::create([
+                'user_id' => $order->user_id,
+                'title' => 'Order Processing',
+                'message' => 'Your order #' . $order->id . ' is now being processed.',
+                'type' => 'order',
             ]);
         } elseif ($payment->isExpired()) {
             $order->update([
