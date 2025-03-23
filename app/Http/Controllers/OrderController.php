@@ -70,7 +70,7 @@ class OrderController extends Controller
                     : collect();
 
 
-                $price = $product->price + $attributeValues->sum('price');
+                $price = $product->price_after_discount + $attributeValues->sum('price');
 
                 $cartTotal += $price * $item['quantity'];
             }
@@ -111,7 +111,8 @@ class OrderController extends Controller
                     ? ProductAttributeValue::whereIn('id', $item['product_value_ids'])->get()
                     : collect();
 
-                $price = $product->price + $attributeValues->sum('price');
+
+                $price = $product->price_after_discount + $attributeValues->sum('price');
 
 
                 $orderItem = OrderItem::create([
