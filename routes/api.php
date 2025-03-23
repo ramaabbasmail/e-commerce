@@ -90,6 +90,8 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::put('/coupons/{id}', [CouponController::class, 'update']);
 
     Route::get('/orders', [OrderController::class, 'index']);
+    Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
+
 
     Route::post('/sections', [SectionController::class, 'store']);
     Route::put('/sections/{id}', [SectionController::class, 'update']);

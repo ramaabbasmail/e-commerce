@@ -335,4 +335,41 @@ class OrderController extends Controller
             'orders' => $orders->map(fn($order) => $this->formatOrderResponse($order))
         ], 'orders', 'user_orders_retrieved_successfully');
     }
+
+    public function updateStatus(Request $request, Order $order)
+    {
+
+        $request->validate([
+            'status' => 'required|in:pending,processing,shipped,completed,canceled',
+        ]);
+
+        $newStatus = $request->status;
+        $currentStatus = $order->order_status;
+
+        $transitions = [
+            'pending' => ['processing', 'canceled'],
+            'processing' => ['shipped', 'canceled'],
+            'shipped' => ['completed'],
+        ];
+
+        if (!isset($transitions[$currentStatus]) || !in_array($newStatus, $transitions[$currentStatus])) {
+
+            return $this->errorResponse('orders', 'invalid_status_transition', 422);
+        }
+
+        $order->update([
+            'order_status' => $newStatus
+        ]);
+
+        Notification::create([
+            'user_id' => $order->user_id,
+            'title' => 'Order Status Update',
+            'message' => "Your order #{$order->id} status has been updated to {$newStatus}.",
+            'type' => 'order',
+        ]);
+        return $this->successResponse([
+            'order_id' => $order->id,
+            'new_status' => $newStatus,
+        ], 'orders', 'order_status_updated_successfully');
+    }
 }
