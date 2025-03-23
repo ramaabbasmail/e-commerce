@@ -120,13 +120,27 @@ class ProductController extends Controller
             'attributes.values',
             'reviews.user:id,name,email'
         ])
-            ->select('id', 'title', 'price', 'quantity', 'discount', 'description', 'category_id', 'rating', 'review_count', 'created_at');
+            ->select(
+                'id',
+                'title',
+                'price',
+                'quantity',
+                'discount',
+                'description',
+                'category_id',
+                'rating',
+                'review_count',
+                'created_at'
+            );
+        $order = $request->get('order', 'desc');
+        $products = $products->orderBy('created_at', $order);
 
         if ($request->filled('paginate') && $request->paginate) {
-            $products = $products->orderBy('created_at', 'asc')->paginate($request->get('per_page', 10));
+            $products = $products->paginate($request->get('per_page', 10));
         } else {
-            $products = $products->orderBy('created_at', 'asc')->get();
+            $products = $products->get();
         }
+
 
         return $this->successResponse([
             'products' => $products->map(function ($product) use ($user) {

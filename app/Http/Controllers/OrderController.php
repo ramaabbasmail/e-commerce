@@ -178,45 +178,51 @@ class OrderController extends Controller
             return $this->errorResponse('orders', 'order_not_found', 404);
         }
 
+        $statusUpdated = false;
+
         if ($payment->isPaid()) {
             $order->update([
                 'order_status' => 'processing',
                 'payment_status' => 'paid',
             ]);
-        } elseif ($payment->isCanceled()) {
+            $this->createOrderNotification($order, 'Order Processing', "Your order #{$order->id} is now being processed.");
+            $statusUpdated = true;
+        } elseif ($payment->isCanceled() || $payment->isExpired() || $payment->isFailed()) {
             $order->update([
                 'order_status' => 'canceled',
                 'payment_status' => 'failed',
             ]);
-            Notification::create([
-                'user_id' => $order->user_id,
-                'title' => 'Order Processing',
-                'message' => 'Your order #' . $order->id . ' is now being processed.',
-                'type' => 'order',
-            ]);
-        } elseif ($payment->isExpired()) {
-            $order->update([
-                'order_status' => 'canceled',
-                'payment_status' => 'failed',
-            ]);
-        } elseif ($payment->isFailed()) {
-            $order->update([
-                'order_status' => 'canceled',
-                'payment_status' => 'failed',
-            ]);
+            $this->createOrderNotification($order, 'Order Canceled', "Your order #{$order->id} has been canceled.");
+            $statusUpdated = true;
         } elseif ($payment->refunds()->count() > 0) {
             $order->update([
                 'order_status' => 'canceled',
                 'payment_status' => 'refunded',
             ]);
+            $this->createOrderNotification($order, 'Order Refunded', "Your order #{$order->id} has been refunded.");
+            $statusUpdated = true;
         }
 
+        if (!$statusUpdated) {
+            return $this->errorResponse('orders', 'payment_status_not_changed', 400);
+        }
 
         return $this->successResponse([
             'order_status' => $order->order_status,
             'payment_status' => $order->payment_status,
         ], 'orders', 'payment_status_updated_successfully');
     }
+
+    private function createOrderNotification(Order $order, string $title, string $message)
+    {
+        Notification::create([
+            'user_id' => $order->user_id,
+            'title' => $title,
+            'message' => $message,
+            'type' => 'order',
+        ]);
+    }
+
     public function index(Request $request)
     {
         $query = Order::with([
