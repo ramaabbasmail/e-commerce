@@ -47,6 +47,8 @@ class UpdateProductRequest extends FormRequest
             'attributes.*.values' => 'nullable|array',
             'attributes.*.values.*.id' => 'nullable|integer|exists:product_attribute_values,id',
             'attributes.*.values.*.text' => 'sometimes|nullable|string|max:255',
+            'attributes.*.values.*.nl_text' => 'sometimes|nullable|string|max:255',
+
             'attributes.*.values.*.price' => 'sometimes|nullable|numeric|min:0',
 
             // Attribute Images (Optional)
@@ -70,6 +72,8 @@ class UpdateProductRequest extends FormRequest
             'new_values' => 'nullable|array',
             'new_values.*.attribute_id' => 'required|integer|exists:product_attributes,id',
             'new_values.*.text' => 'nullable|string|max:255',
+            'new_values.*.nl_text' => 'nullable|string|max:255',
+
             'new_values.*.price' => 'nullable|numeric|min:0',
             'new_values.*.image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
 
@@ -79,8 +83,11 @@ class UpdateProductRequest extends FormRequest
             'new_attributes.*.name_nl' => 'nullable|string|max:255',
 
             // Attribute Text Values (Required if present)
-            'new_attributes.*.value' => 'sometimes|required|array|min:1',
+            'new_attributes.*.value' => 'sometimes|array|min:1',
             'new_attributes.*.value.*' => 'string|max:255',
+
+            'new_attributes.*.nl_value' => 'sometimes|array|min:1',
+            'new_attributes.*.nl_value.*' => 'string|max:255',
 
             // Attribute Images (Optional & Multiple)
             'new_attributes.*.image' => 'sometimes|array',
@@ -170,12 +177,17 @@ class UpdateProductRequest extends FormRequest
             'new_attributes.*.name_nl.string' => __('luxury_market.attribute_name_string'),
             'new_attributes.*.name_nl.max' => __('luxury_market.attribute_name_max'),
 
-            // Attribute Text Values
-            'new_attributes.*.value.required' => __('luxury_market.attribute_value_required'),
+
             'new_attributes.*.value.array' => __('luxury_market.attribute_value_array'),
             'new_attributes.*.value.min' => __('luxury_market.attribute_value_min'),
             'new_attributes.*.value.*.string' => __('luxury_market.attribute_value_string'),
             'new_attributes.*.value.*.max' => __('luxury_market.attribute_value_max'),
+
+
+            'new_attributes.*.nl_value.array' => __('luxury_market.attribute_value_array'),
+            'new_attributes.*.nl_value.min' => __('luxury_market.attribute_value_min'),
+            'new_attributes.*.nl_value.*.string' => __('luxury_market.attribute_value_string'),
+            'new_attributes.*.nl_value.*.max' => __('luxury_market.attribute_value_max'),
 
             // Attribute Images
             'new_attributes.*.image.array' => __('luxury_market.attribute_image_array'),

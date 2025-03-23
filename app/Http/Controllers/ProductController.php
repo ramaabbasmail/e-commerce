@@ -69,6 +69,7 @@ class ProductController extends Controller
                                 return [
                                     'id' => $value->id,
                                     'text' => $value->text_value,
+                                    'nl_text' => $value->nl_text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
                                     'price' => $value->price,
 
@@ -170,6 +171,7 @@ class ProductController extends Controller
                                 return [
                                     'id' => $value->id,
                                     'text' => $value->text_value,
+                                    'nl_text' => $value->nl_text_value,
                                     'image' => $value->image_path ? asset('storage/' . $value->image_path) : null,
                                     'price' => $value->price,
                                 ];
@@ -217,16 +219,19 @@ class ProductController extends Controller
 
                     if (!empty($attr['value']) || !empty($attr['image'])) {
                         $textValues = $attr['value'] ?? [];
+                        $nlValues = $attr['nl_value'] ?? [];
                         $images = $attr['image'] ?? [];
                         $prices = $attr['price'] ?? [];
 
-                        $maxCount = max(count($textValues), count($images));
+                        $maxCount = max(count($textValues), count($nlValues), count($images));
                         $textValues = array_pad($textValues, $maxCount, null);
+                        $nlValues = array_pad($nlValues, $maxCount, null);
                         $images = array_pad($images, $maxCount, null);
                         $prices = array_pad($prices, $maxCount, null);
 
                         foreach (range(0, $maxCount - 1) as $index) {
                             $textValue = $textValues[$index];
+                            $nlTextValue = $nlValues[$index];
                             $imageFile = $images[$index];
                             $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
 
@@ -238,6 +243,7 @@ class ProductController extends Controller
                             ProductAttributeValue::create([
                                 'product_attribute_id' => $productAttribute->id,
                                 'text_value' => $textValue,
+                                'nl_text_value' => $nlTextValue,
                                 'image_path' => $imagePath,
                                 'price' => $priceValue,
                             ]);
@@ -368,6 +374,7 @@ class ProductController extends Controller
                             if ($attributeValue) {
                                 $attributeValue->update(array_filter([
                                     'text_value' => array_key_exists('text', $valueData) ? $valueData['text'] : $attributeValue->text_value,
+                                    'nl_text_value' => array_key_exists('nl_text', $valueData) ? $valueData['nl_text'] : $attributeValue->nl_text_value,
                                     'price' => array_key_exists('price', $valueData) ? $valueData['price'] : $attributeValue->price,
                                 ], fn($value) => !is_null($value)));
 
@@ -398,7 +405,12 @@ class ProductController extends Controller
                     if (!empty($newValue['attribute_id'])) {
                         $attribute = ProductAttribute::find($newValue['attribute_id']);
                         if ($attribute) {
+                            error_log($newValue['text']);
+                            error_log($newValue['nl_text']);
+
                             $textValue = $newValue['text'] ?? null;
+                            $nlTextValue = $newValue['nl_text'] ?? null;
+                            error_log($nlTextValue);
                             $priceValue = is_numeric($newValue['price']) ? $newValue['price'] : null;
                             $imagePath = null;
 
@@ -409,6 +421,7 @@ class ProductController extends Controller
                             ProductAttributeValue::create([
                                 'product_attribute_id' => $attribute->id,
                                 'text_value' => $textValue,
+                                'nl_text_value' => $nlTextValue,
                                 'image_path' => $imagePath,
                                 'price' => $priceValue,
                             ]);
@@ -426,16 +439,22 @@ class ProductController extends Controller
 
                     if (!empty($attr['value']) || !empty($attr['image'])) {
                         $textValues = $attr['value'] ?? [];
+                        $nlTextValues = $attr['nl_value'] ?? [];
+
+
                         $images = $attr['image'] ?? [];
                         $prices = $attr['price'] ?? [];
 
                         $maxCount = max(count($textValues), count($images));
                         $textValues = array_pad($textValues, $maxCount, null);
+                        $nlTextValues = array_pad($nlTextValues, $maxCount, null);
                         $images = array_pad($images, $maxCount, null);
                         $prices = array_pad($prices, $maxCount, null);
 
                         foreach (range(0, $maxCount - 1) as $index) {
                             $textValue = $textValues[$index];
+                            $nlTextValue = $nlTextValues[$index];
+
                             $imageFile = $images[$index];
                             $priceValue = is_numeric($prices[$index]) ? $prices[$index] : null;
 
@@ -447,6 +466,7 @@ class ProductController extends Controller
                             ProductAttributeValue::create([
                                 'product_attribute_id' => $productAttribute->id,
                                 'text_value' => $textValue,
+                                'nl_text_value' => $nlTextValue,
                                 'image_path' => $imagePath,
                                 'price' => $priceValue,
                             ]);

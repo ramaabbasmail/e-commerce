@@ -10,7 +10,7 @@ class ProductAttributeValue extends Model
 {
 
     use HasFactory, SoftDeletes;
-    protected $fillable = ['product_attribute_id', 'text_value', 'image_path', 'price'];
+    protected $fillable = ['product_attribute_id', 'text_value', 'image_path', 'price', 'nl_text_value'];
     protected $dates = ['deleted_at'];
     protected function casts(): array
     {

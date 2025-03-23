@@ -33,6 +33,10 @@ class ProductRequest extends FormRequest
             'attributes.*.value' => 'sometimes|required|array|min:1',
             'attributes.*.value.*' => 'string|max:255',
 
+            // Add these lines in your `rules()` method
+            'attributes.*.nl_value' => 'sometimes|array|min:1',
+            'attributes.*.nl_value.*' => 'nullable|string|max:255',
+
             // Attribute Images (Optional & Multiple)
             'attributes.*.image' => 'sometimes|array',
             'attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
@@ -84,11 +88,17 @@ class ProductRequest extends FormRequest
             'attributes.*.name_nl.max' => __('luxury_market.attribute_name_max'),
 
             // Attribute Text Values
-            'attributes.*.value.required' => __('luxury_market.attribute_value_required'),
+
             'attributes.*.value.array' => __('luxury_market.attribute_value_array'),
             'attributes.*.value.min' => __('luxury_market.attribute_value_min'),
             'attributes.*.value.*.string' => __('luxury_market.attribute_value_string'),
             'attributes.*.value.*.max' => __('luxury_market.attribute_value_max'),
+
+
+            'attributes.*.nl_value.array' => __('luxury_market.attribute_value_array'),
+            'attributes.*.nl_value.min' => __('luxury_market.attribute_value_min'),
+            'attributes.*.nl_value.*.string' => __('luxury_market.attribute_value_string'),
+            'attributes.*.nl_value.*.max' => __('luxury_market.attribute_value_max'),
 
             // Attribute Images
             'attributes.*.image.array' => __('luxury_market.attribute_image_array'),

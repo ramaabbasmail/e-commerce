@@ -227,7 +227,9 @@ class OrderController extends Controller
     {
         $query = Order::with([
             'user:id,name,email',
+            'address',
             'items.product:id,title,price',
+
         ])
             ->orderBy('created_at', 'desc');
 
@@ -268,6 +270,13 @@ class OrderController extends Controller
                 'id' => $order->user->id,
                 'name' => $order->user->name,
                 'email' => $order->user->email,
+            ],
+            'address' => [
+                'country' => $order->address->country,
+                'city' => $order->address->city,
+                'street' => $order->address->street,
+                'postal_code' => $order->address->postal_code,
+                'address_line' => $order->address->address_line,
             ],
             'total_price' => $order->total_price,
             'discount_amount' => $order->discount_amount,
