@@ -15,7 +15,7 @@ class ImageSliderController extends Controller
     {
         $sliders = ImageSlider::where('is_active', true)
             ->orderBy('position', 'asc')
-            ->get(['id', 'image', 'position', 'is_active']);
+            ->get(['id', 'image', 'position', 'is_active', 'link']);
 
         return $this->successResponse([
             'sliders' => $sliders->map(function ($slider) {
@@ -23,7 +23,9 @@ class ImageSliderController extends Controller
                     'id' => $slider->id,
                     'image' => asset('storage/' . $slider->image),
                     'position' => $slider->position,
-                    'is_active' => $slider->is_active
+                    'is_active' => $slider->is_active,
+                    'link' => $slider->link,
+
                 ];
             })
 
@@ -35,7 +37,8 @@ class ImageSliderController extends Controller
         $validator = Validator::make($request->all(), [
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'position' => 'nullable|integer',
-            'is_active' => 'nullable|boolean'
+            'is_active' => 'nullable|boolean',
+            'link' => 'nullable|string|max:2048',
         ]);
 
 
@@ -56,6 +59,7 @@ class ImageSliderController extends Controller
                 'image' => $imagePath,
                 'position' => $request->position ?? 0,
                 'is_active' => $request->is_active ?? true,
+                'link' => $request->link,
             ]);
 
             DB::commit();
