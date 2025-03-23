@@ -18,4 +18,7 @@ return [
     'quantity_required' => 'Het veld hoeveelheid is verplicht.',
     'quantity_integer' => 'De hoeveelheid moet een geheel getal zijn.',
     'quantity_min' => 'De hoeveelheid moet minimaal 1 zijn.',
+    'order_status_updated' => 'De status van uw bestelling #:id is bijgewerkt naar :status.',
+    'invalid_status_transition' => 'Ongeldige statusovergang voor de huidige bestelling.',
+
 ];

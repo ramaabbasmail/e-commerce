@@ -364,12 +364,14 @@ class OrderController extends Controller
         Notification::create([
             'user_id' => $order->user_id,
             'title' => 'Order Status Update',
-            'message' => "Your order #{$order->id} status has been updated to {$newStatus}.",
+            'message' => __('orders.order_status_updated', ['id' => $order->id, 'status' => $newStatus]),
             'type' => 'order',
         ]);
+
+
         return $this->successResponse([
             'order_id' => $order->id,
             'new_status' => $newStatus,
-        ], 'orders', 'order_status_updated_successfully');
+        ], 'orders', 'order_status_updated');
     }
 }

@@ -18,4 +18,6 @@ return [
     'quantity_required' => 'The quantity field is required.',
     'quantity_integer' => 'The quantity must be an integer.',
     'quantity_min' => 'The quantity must be at least 1.',
+    'order_status_updated' => 'Your order #:id status has been updated to :status.',
+    'invalid_status_transition' => 'Invalid status transition for the current order.',
 ];
