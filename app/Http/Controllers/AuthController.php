@@ -292,4 +292,34 @@ class AuthController extends Controller
         $code->update(['is_used' => 1]);
         return $this->successResponse(['user' => $user], 'auth', 'password_reset_success');
     }
+
+    public function profileSummary()
+    {
+        $user = Auth::guard('api')->user();
+
+        $ordersCount = $user->orders()->count();
+        $favoritesCount = $user->favorites()->count();
+        $addressesCount = $user->addresses()->count();
+
+        return $this->successResponse([
+            'orders_count' => $ordersCount,
+            'favorites_count' => $favoritesCount,
+            'addresses_count' => $addressesCount,
+        ], 'profile', 'profile_summary_retrieved_successfully');
+    }
+
+    public function dashboardSummary()
+    {
+        return $this->successResponse([
+            'users_count' => \App\Models\User::count(),
+            'categories_count' => \App\Models\Category::count(),
+            'products_count' => \App\Models\Product::count(),
+            'orders_count' => \App\Models\Order::count(),
+            'reviews_count' => \App\Models\Review::count(),
+            'coupons_count' => \App\Models\Coupon::count(),
+            'sections_count' => \App\Models\Section::count(),
+            'sliders_count' => \App\Models\ImageSlider::count(),
+            'notifications_count' => \App\Models\Notification::count(),
+        ], 'dashboard', 'dashboard_summary_retrieved_successfully');
+    }
 }

@@ -54,7 +54,6 @@ Route::middleware(SetLocale::class)->group(function () {
         Route::post('/addresses', [AddressController::class, 'store']);
         Route::get('/addresses', [AddressController::class, 'index']);
 
-
         Route::post('/products/{productId}/reviews', [ReviewController::class, 'store']);
 
         Route::post('favorites/toggle', [FavoriteController::class, 'toggleFavorite']);
@@ -65,6 +64,8 @@ Route::middleware(SetLocale::class)->group(function () {
 
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::post('/mark-as-read', [NotificationController::class, 'markAsRead']);
+
+        Route::get('/profile/summary', [AuthController::class, 'profileSummary']);
     });
 });
 
@@ -72,7 +73,6 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::post('/categories', [CategoryController::class, 'store']);
     Route::post('/categories/{category}', [CategoryController::class, 'update']);
     Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
-
 
     Route::post('/products', [ProductController::class, 'store']);
     Route::post('/products/{productId}', [ProductController::class, 'update']);
@@ -92,8 +92,9 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
 
-
     Route::post('/sections', [SectionController::class, 'store']);
     Route::put('/sections/{id}', [SectionController::class, 'update']);
     Route::delete('/sections/{id}', [SectionController::class, 'destroy']);
+
+    Route::get('/dashboard/summary', [AuthController::class, 'dashboardSummary']);
 });
