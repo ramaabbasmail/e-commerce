@@ -25,7 +25,7 @@ class UpdateProductRequest extends FormRequest
 
             // Product Images (Optional)
             'images' => 'nullable|array',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp',
 
             // Arrays for Deleted Items
             'deleted_images' => 'nullable|array',
@@ -65,7 +65,7 @@ class UpdateProductRequest extends FormRequest
                 'file',
                 'image',
                 'mimes:jpeg,png,jpg,gif,webp',
-                'max:2048'
+
             ],
 
             ////
@@ -75,7 +75,7 @@ class UpdateProductRequest extends FormRequest
             'new_values.*.nl_text' => 'nullable|string|max:255',
 
             'new_values.*.price' => 'nullable|numeric|min:0',
-            'new_values.*.image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'new_values.*.image' => 'nullable|file|image|mimes:jpeg,png,jpg,gif,webp',
 
             //New  Attributes (Optional)
             'new_attributes' => 'nullable|array',
@@ -91,7 +91,7 @@ class UpdateProductRequest extends FormRequest
 
             // Attribute Images (Optional & Multiple)
             'new_attributes.*.image' => 'sometimes|array',
-            'new_attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'new_attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp',
 
             'new_attributes.*.price' => 'sometimes|array',
             'new_attributes.*.price.*' => 'nullable|numeric|min:0',

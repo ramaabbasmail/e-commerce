@@ -21,7 +21,7 @@ class UpdateCategoryRequest extends FormRequest
                 'max:255',
                 Rule::unique('categories')->ignore($this->route('category')->id),
             ],
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image',
         ];
     }
 

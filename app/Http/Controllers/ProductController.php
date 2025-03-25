@@ -208,7 +208,19 @@ class ProductController extends Controller
         DB::beginTransaction();
         try {
             $product = Product::create($productData);
+            $priceAfterDiscount = $productData['price_after_dicount'] ?? null;
 
+
+            $discountAmount = 0;
+            $discountPercentage = 0.00;
+            $originalPrice = $product->price;
+            if ($originalPrice > 0 && $priceAfterDiscount > 0 && $priceAfterDiscount < $originalPrice) {
+
+                $discountAmount = $originalPrice - $priceAfterDiscount;
+                $discountPercentage = round(($discountAmount / $originalPrice) * 100, 2);
+            }
+            $product->discount = $discountPercentage;
+            $product->save();
             if (!empty($productData['attributes'])) {
                 foreach ($productData['attributes'] as $attr) {
                     $productAttribute = ProductAttribute::create([

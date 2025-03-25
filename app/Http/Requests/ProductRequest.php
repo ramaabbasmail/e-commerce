@@ -18,11 +18,12 @@ class ProductRequest extends FormRequest
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
+            'price_after_dicount' => 'nullable|numeric|min:0',
             'quantity' => 'required|integer|min:1',
 
             // Product Images (Required & Multiple)
             'images' => 'required|array|min:1',
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp',
 
             // Attributes (Optional)
             'attributes' => 'nullable|array',
@@ -39,7 +40,7 @@ class ProductRequest extends FormRequest
 
             // Attribute Images (Optional & Multiple)
             'attributes.*.image' => 'sometimes|array',
-            'attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+            'attributes.*.image.*' => 'image|mimes:jpeg,png,jpg,gif,webp',
 
             'attributes.*.price' => 'sometimes|array',
             'attributes.*.price.*' => 'nullable|numeric|min:0',
@@ -78,7 +79,6 @@ class ProductRequest extends FormRequest
             'images.min' => __('luxury_market.images_min'),
             'images.*.image' => __('luxury_market.image_invalid'),
             'images.*.mimes' => __('luxury_market.image_format'),
-            'images.*.max' => __('luxury_market.image_max_size'),
 
             // Attributes
             'attributes.array' => __('luxury_market.attributes_array'),
@@ -104,7 +104,6 @@ class ProductRequest extends FormRequest
             'attributes.*.image.array' => __('luxury_market.attribute_image_array'),
             'attributes.*.image.*.image' => __('luxury_market.attribute_image_invalid'),
             'attributes.*.image.*.mimes' => __('luxury_market.attribute_image_format'),
-            'attributes.*.image.*.max' => __('luxury_market.attribute_image_max_size'),
 
             'attributes.*.price.*.numeric' => __('luxury_market.attribute_price_numeric'),
             'attributes.*.price.*.min' => __('luxury_market.attribute_price_min'),
