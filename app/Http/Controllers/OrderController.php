@@ -163,7 +163,6 @@ class OrderController extends Controller
         }
     }
 
-
     public function paymentSuccess(Request $request)
     {
         $paymentId = $request->input('id');
@@ -185,6 +184,9 @@ class OrderController extends Controller
                 'order_status' => 'processing',
                 'payment_status' => 'paid',
             ]);
+            foreach ($order->items as $item) {
+                $item->product->decrement('quantity', $item->quantity);
+            }
             $this->createOrderNotification($order, 'Order Processing', "Your order #{$order->id} is now being processed.");
             $statusUpdated = true;
         } elseif ($payment->isCanceled() || $payment->isExpired() || $payment->isFailed()) {
