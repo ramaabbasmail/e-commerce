@@ -53,6 +53,10 @@ class ProductController extends Controller
                     'quantity' => $product->quantity,
                     'description' => $product->description,
                     'rating' => $product->rating,
+                    'delivery_time_min' => $product->delivery_time_min,
+                    'delivery_time_max' => $product->delivery_time_max,
+                    'delivery_time_unit' => $product->delivery_time_unit,
+
                     'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
                     'created_at' => $product->created_at,
@@ -155,6 +159,9 @@ class ProductController extends Controller
                     'discount_amount' => $product->discount_amount,
                     'quantity' => $product->quantity,
                     'rating' => $product->rating,
+                    'delivery_time_min' => $product->delivery_time_min,
+                    'delivery_time_max' => $product->delivery_time_max,
+                    'delivery_time_unit' => $product->delivery_time_unit,
                     'description' => $product->description,
                     'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
@@ -324,11 +331,14 @@ class ProductController extends Controller
 
             if ($originalPrice > 0 && $priceAfterDiscount > 0 && $priceAfterDiscount < $originalPrice) {
                 $discountAmount = $originalPrice - $priceAfterDiscount;
-                $discountPercentage = round(($discountAmount / $originalPrice) * 100, 2); // Ensure decimal(5,2) format
+                $discountPercentage = round(($discountAmount / $originalPrice) * 100, 2);
             }
 
             $product->update(array_filter([
                 'title' => $productData['title'] ?? $product->title,
+                'delivery_time_min' => $productData['delivery_time_min'] ?? $product->title,
+                'delivery_time_max' => $productData['delivery_time_max'] ?? $product->title,
+                'delivery_time_unit' => $$productData['delivery_time_unit'] ?? $product->title,
                 'price' => $originalPrice,
                 'discount' => $discountPercentage,
                 'quantity' => $productData['quantity'] ?? $product->quantity,

@@ -22,6 +22,9 @@ class UpdateProductRequest extends FormRequest
             'discount' => 'nullable|numeric|min:0|max:100',
             'discount_amount' => 'nullable|numeric|min:0',
             'quantity' => 'nullable|integer|min:1',
+            'delivery_time_min' => 'nullable|integer|min:0',
+            'delivery_time_max' => 'nullable|integer|gte:delivery_time_min',
+            'delivery_time_unit' => 'nullable|string|in:days,hours,weeks',
 
             // Product Images (Optional)
             'images' => 'nullable|array',
@@ -126,6 +129,11 @@ class UpdateProductRequest extends FormRequest
             'discount_amount.min' => __('luxury_market.discount_amount_min'),
             'quantity.integer' => __('luxury_market.quantity_integer'),
             'quantity.min' => __('luxury_market.quantity_min'),
+            'delivery_time_min.integer' => __('luxury_market.delivery_time_min_integer'),
+            'delivery_time_min.min' => __('luxury_market.delivery_time_min_min'),
+            'delivery_time_max.integer' => __('luxury_market.delivery_time_max_integer'),
+            'delivery_time_max.gte' => __('luxury_market.delivery_time_max_gte'),
+            'delivery_time_unit.in' => __('luxury_market.delivery_time_unit_in'),
 
             // Product Images
             'images.array' => __('luxury_market.images_array'),

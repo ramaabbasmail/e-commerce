@@ -24,7 +24,10 @@ class Product extends Model
         'quantity',
         'rating',
         'review_count',
-        'discount'
+        'discount',
+        'delivery_time_min',
+        'delivery_time_max',
+        'delivery_time_unit'
 
     ];
     protected $dates = ['deleted_at'];
@@ -36,6 +39,7 @@ class Product extends Model
             'deleted_at' => 'datetime',
         ];
     }
+
     public function category()
     {
         return $this->belongsTo(Category::class);

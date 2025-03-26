@@ -83,6 +83,11 @@ return [
 
     '' => '',
     '' => '',
+    'delivery_time_min_integer' => 'The minimum delivery time must be an integer.',
+    'delivery_time_min_min' => 'The minimum delivery time must be at least 0.',
+    'delivery_time_max_integer' => 'The maximum delivery time must be an integer.',
+    'delivery_time_max_gte' => 'The maximum delivery time must be greater than or equal to the minimum.',
+    'delivery_time_unit_in' => 'The delivery time unit must be one of: days, hours, or weeks.',
 
 
 

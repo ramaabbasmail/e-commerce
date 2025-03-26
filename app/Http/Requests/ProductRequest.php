@@ -20,6 +20,9 @@ class ProductRequest extends FormRequest
             'price' => 'required|numeric|min:0',
             'price_after_dicount' => 'nullable|numeric|min:0',
             'quantity' => 'required|integer|min:1',
+            'delivery_time_min' => 'required|integer|min:0',
+            'delivery_time_max' => 'required|integer|gte:delivery_time_min',
+            'delivery_time_unit' => 'required|string|in:days,hours,weeks',
 
             // Product Images (Required & Multiple)
             'images' => 'required|array|min:1',
@@ -72,6 +75,16 @@ class ProductRequest extends FormRequest
             'quantity.required' => __('luxury_market.quantity_required'),
             'quantity.integer' => __('luxury_market.quantity_integer'),
             'quantity.min' => __('luxury_market.quantity_min'),
+
+            'delivery_time_min.required' => __('luxury_market.delivery_time_min_required'),
+            'delivery_time_max.required' => __('luxury_market.delivery_time_max_required'),
+            'delivery_time_unit.required' => __('luxury_market.delivery_time_unit_required'),
+
+            'delivery_time_min.integer' => __('luxury_market.delivery_time_min_integer'),
+            'delivery_time_min.min' => __('luxury_market.delivery_time_min_min'),
+            'delivery_time_max.integer' => __('luxury_market.delivery_time_max_integer'),
+            'delivery_time_max.gte' => __('luxury_market.delivery_time_max_gte'),
+            'delivery_time_unit.in' => __('luxury_market.delivery_time_unit_in'),
 
             // Product Images
             'images.required' => __('luxury_market.images_required'),

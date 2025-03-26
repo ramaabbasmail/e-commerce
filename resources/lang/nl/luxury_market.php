@@ -77,5 +77,10 @@ return [
     'category_delete_failed' => 'Verwijderen van categorie mislukt.',
     '' => '',
     '' => '',
+    'delivery_time_min_integer' => 'De minimale levertijd moet een geheel getal zijn.',
+    'delivery_time_min_min' => 'De minimale levertijd moet ten minste 0 zijn.',
+    'delivery_time_max_integer' => 'De maximale levertijd moet een geheel getal zijn.',
+    'delivery_time_max_gte' => 'De maximale levertijd moet groter dan of gelijk aan de minimale levertijd zijn.',
+    'delivery_time_unit_in' => 'De eenheid van levertijd moet "dagen", "uren" of "weken" zijn.',
 
 ];
