@@ -35,7 +35,20 @@ class ProductController extends Controller
                 'images',
                 'attributes.values',
                 'reviews.user:id,name,email'
-            ])->select('id', 'title', 'price', 'rating', 'description', 'quantity', 'discount', 'category_id', 'created_at')
+            ])->select(
+                'id',
+                'title',
+                'price',
+                'rating',
+                'description',
+                'quantity',
+                'discount',
+                'category_id',
+                'created_at',
+                'delivery_time_min',
+                'delivery_time_max',
+                'delivery_time_unit'
+            )
                 ->find($request->product_id);
 
             if (!$product) {
@@ -135,7 +148,10 @@ class ProductController extends Controller
                 'category_id',
                 'rating',
                 'review_count',
-                'created_at'
+                'created_at',
+                'delivery_time_min',
+                'delivery_time_max',
+                'delivery_time_unit'
             );
         $order = $request->get('order', 'desc');
         $products = $products->orderBy('created_at', $order);
