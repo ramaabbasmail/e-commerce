@@ -352,9 +352,9 @@ class ProductController extends Controller
 
             $product->update(array_filter([
                 'title' => $productData['title'] ?? $product->title,
-                'delivery_time_min' => $productData['delivery_time_min'] ?? $product->title,
-                'delivery_time_max' => $productData['delivery_time_max'] ?? $product->title,
-                'delivery_time_unit' => $$productData['delivery_time_unit'] ?? $product->title,
+                'delivery_time_min' => $productData['delivery_time_min'] ?? $product->delivery_time_min,
+                'delivery_time_max' => $productData['delivery_time_max'] ?? $product->delivery_time_max,
+                'delivery_time_unit' => $productData['delivery_time_unit'] ?? $product->delivery_time_unit,
                 'price' => $originalPrice,
                 'discount' => $discountPercentage,
                 'quantity' => $productData['quantity'] ?? $product->quantity,

@@ -22,7 +22,7 @@ class ProductRequest extends FormRequest
             'quantity' => 'required|integer|min:1',
             'delivery_time_min' => 'required|integer|min:0',
             'delivery_time_max' => 'required|integer|gte:delivery_time_min',
-            'delivery_time_unit' => 'required|string|in:days,hours,weeks',
+            'delivery_time_unit' => 'required|string|in:days,months,weeks',
 
             // Product Images (Required & Multiple)
             'images' => 'required|array|min:1',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Product;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -13,6 +14,8 @@ class UpdateProductRequest extends FormRequest
      */
     public function rules(): array
     {
+        $productId = $this->route('id');
+        $product = Product::find($productId);
         return [
             'category_id' => 'nullable|exists:categories,id',
             'title' => 'nullable|string|max:255',
@@ -23,8 +26,21 @@ class UpdateProductRequest extends FormRequest
             'discount_amount' => 'nullable|numeric|min:0',
             'quantity' => 'nullable|integer|min:1',
             'delivery_time_min' => 'nullable|integer|min:0',
-            'delivery_time_max' => 'nullable|integer|gte:delivery_time_min',
-            'delivery_time_unit' => 'nullable|string|in:days,hours,weeks',
+            'delivery_time_max' => ['nullable', 'integer', function ($attribute, $value, $fail) use ($product) {
+                $min = $this->input('delivery_time_min');
+
+                if ($min === null) {
+
+                    if ($product) {
+                        $min = $product->delivery_time_min;
+                    }
+                }
+
+                if ($min !== null && $value !== null && $value < $min) {
+                    $fail(__('luxury_market.delivery_time_max_must_be_gte'));
+                }
+            }],
+            'delivery_time_unit' => 'nullable|string|in:days,months,weeks',
 
             // Product Images (Optional)
             'images' => 'nullable|array',
