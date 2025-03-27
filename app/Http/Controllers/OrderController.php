@@ -62,7 +62,7 @@ class OrderController extends Controller
 
         try {
             $user = Auth::guard('api')->user();
-            $address = UserAddress::where('id', $request->address_id);
+            $address = UserAddress::where('id', $request->address_id)->first();
             $orderData = $request->validated();
             $cartTotal = 0;
 
