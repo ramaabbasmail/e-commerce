@@ -144,7 +144,7 @@ class OrderController extends Controller
             //     ],
             // ]);
             $payment = Mollie::api()->payments->create([
-                "method" => "klarna-pay-later",
+
                 "amount" => [
                     "currency" => "EUR",
                     "value" => number_format($finalTotal, 2, '.', ''),
