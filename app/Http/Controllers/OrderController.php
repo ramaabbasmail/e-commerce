@@ -168,6 +168,7 @@ class OrderController extends Controller
                 "lines" => [
                     [
                         "name" => "Order #{$order->id}",
+                        "description" => "Your full order from Amigos Home",
                         "quantity" => 1,
                         "unitPrice" => [
                             "currency" => "EUR",
