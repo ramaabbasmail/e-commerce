@@ -131,6 +131,18 @@ class OrderController extends Controller
 
 
 
+            // $payment = Mollie::api()->payments->create([
+            //     "amount" => [
+            //         "currency" => "EUR",
+            //         "value" => number_format($finalTotal, 2, '.', ''),
+            //     ],
+            //     "description" => "Order #{$order->id}",
+            //     "redirectUrl" => "https://phpstack-1239567-5311521.cloudwaysapps.com/#/orders/$order->id",
+            //     "webhookUrl" => url("/api/payment/success"),
+            //     "metadata" => [
+            //         "order_id" => $order->id,
+            //     ],
+            // ]);
             $payment = Mollie::api()->payments->create([
                 "amount" => [
                     "currency" => "EUR",
@@ -142,6 +154,36 @@ class OrderController extends Controller
                 "metadata" => [
                     "order_id" => $order->id,
                 ],
+                "locale" => "nl_NL",
+                "billingAddress" => [
+                    "givenName" => $user->first_name ?? 'Test',
+                    "familyName" => $user->last_name ?? 'User',
+                    "email" => $user->email,
+                    "streetAndNumber" => "Teststraat 1",
+                    "city" => "Amsterdam",
+                    "region" => "NH",
+                    "postalCode" => "1000AA",
+                    "country" => "NL"
+                ],
+                "lines" => [
+                    [
+                        "name" => "Order #{$order->id}",
+                        "quantity" => 1,
+                        "unitPrice" => [
+                            "currency" => "EUR",
+                            "value" => number_format($finalTotal, 2, '.', ''),
+                        ],
+                        "totalAmount" => [
+                            "currency" => "EUR",
+                            "value" => number_format($finalTotal, 2, '.', ''),
+                        ],
+                        "vatRate" => "21.00",
+                        "vatAmount" => [
+                            "currency" => "EUR",
+                            "value" => "0.00",
+                        ]
+                    ]
+                ]
             ]);
 
 
