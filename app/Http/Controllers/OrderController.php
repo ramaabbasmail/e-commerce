@@ -136,12 +136,13 @@ class OrderController extends Controller
                     "value" => number_format($finalTotal, 2, '.', ''),
                 ],
                 "description" => "Order #{$order->id}",
-                "redirectUrl" => "https://phpstack-1239567-5311521.cloudwaysapps.com",
+                "redirectUrl" => "https://phpstack-1239567-5311521.cloudwaysapps.com/#/orders/$order->id",
                 "webhookUrl" => url("/api/payment/success"),
                 "metadata" => [
                     "order_id" => $order->id,
                 ],
             ]);
+
 
 
             $order->update(['payment_id' => $payment->id]);
@@ -273,13 +274,14 @@ class OrderController extends Controller
                 'name' => $order->user->name,
                 'email' => $order->user->email,
             ],
-            'address' => [
+            'address' => $order->address ? [
                 'country' => $order->address->country,
                 'city' => $order->address->city,
                 'street' => $order->address->street,
                 'postal_code' => $order->address->postal_code,
                 'address_line' => $order->address->address_line,
-            ],
+            ] : null,
+
             'total_price' => $order->total_price,
             'discount_amount' => $order->discount_amount,
             'final_price' => $order->final_price,
