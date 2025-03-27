@@ -178,7 +178,7 @@ class OrderController extends Controller
                             "currency" => "EUR",
                             "value" => number_format($finalTotal, 2, '.', ''),
                         ],
-                        "vatRate" => "21.00",
+                        "vatRate" => "00.00",
                         "vatAmount" => [
                             "currency" => "EUR",
                             "value" => "0.00",
