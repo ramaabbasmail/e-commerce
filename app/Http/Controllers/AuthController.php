@@ -316,9 +316,9 @@ class AuthController extends Controller
             'products_count' => \App\Models\Product::count(),
             'orders_count' => \App\Models\Order::count(),
             'reviews_count' => \App\Models\Review::count(),
-            'coupons_count' => \App\Models\Coupon::count(),
+            'coupons_count' => \App\Models\Coupon::where('is_active', 1)->count(),
             'sections_count' => \App\Models\Section::count(),
-            'sliders_count' => \App\Models\ImageSlider::count(),
+            'sliders_count' => \App\Models\ImageSlider::where('is_active', 1)->count(),
             'notifications_count' => \App\Models\Notification::count(),
         ], 'dashboard', 'dashboard_summary_retrieved_successfully');
     }
