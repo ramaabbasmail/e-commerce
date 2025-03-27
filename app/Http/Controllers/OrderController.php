@@ -161,7 +161,7 @@ class OrderController extends Controller
                     "email" => $user->email ?? 'test@example.com',
                     "country" => "NL"
                 ],
-                "locale" => "NL",
+
                 "lines" => [
                     [
                         "type" => "physical",
