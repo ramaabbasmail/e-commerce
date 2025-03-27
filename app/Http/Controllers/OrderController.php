@@ -159,13 +159,9 @@ class OrderController extends Controller
                     "givenName" => $user->first_name ?? 'John',
                     "familyName" => $user->last_name ?? 'Doe',
                     "email" => $user->email ?? 'test@example.com',
-                    "streetAndNumber" => "Teststraat 1",
-                    "city" => "Amsterdam",
-                    "region" => "NH",
-                    "postalCode" => "1000AA",
-                    "country" => "NL" // 🔥 MUST be Klarna-supported country!
+                    "country" => "NL"
                 ],
-                "locale" => "nl_NL",
+                "locale" => "NL",
                 "lines" => [
                     [
                         "type" => "physical",
