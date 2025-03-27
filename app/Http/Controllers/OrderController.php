@@ -154,18 +154,17 @@ class OrderController extends Controller
                 "metadata" => [
                     "order_id" => $order->id,
                 ],
-                "locale" => "nl_NL",
                 "billingAddress" => [
-                    "givenName" => $user->first_name ?? 'Test',
-                    "familyName" => $user->last_name ?? 'User',
-                    "email" => $user->email,
+                    "givenName" => $user->first_name ?? 'John',
+                    "familyName" => $user->last_name ?? 'Doe',
+                    "email" => $user->email ?? 'test@example.com',
                     "streetAndNumber" => "Teststraat 1",
                     "city" => "Amsterdam",
                     "region" => "NH",
                     "postalCode" => "1000AA",
-                    "country" => "NL"
+                    "country" => "NL" // 🔥 MUST be Klarna-supported country!
                 ],
-
+                "locale" => "nl_NL",
                 "lines" => [
                     [
                         "type" => "physical",
@@ -184,11 +183,9 @@ class OrderController extends Controller
                             "currency" => "EUR",
                             "value" => "0.00",
                         ],
-                        "description" => "Full order for Amigos Home"
+                        "description" => "Order #{$order->id} from Amigos Home"
                     ]
                 ]
-
-
             ]);
 
 
