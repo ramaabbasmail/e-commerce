@@ -30,7 +30,7 @@ class CouponController extends Controller
             $coupons->whereBetween('start_date', [$request->start_date, $request->end_date]);
         }
 
-        $coupons = $coupons->latest()->paginate(10);
+        $coupons = $coupons->orderBy('created_at', 'desc')->paginate(10);
 
         return $this->successResponse(['coupons' => $coupons], 'coupons', 'coupons_retrieved_successfully');
     }
