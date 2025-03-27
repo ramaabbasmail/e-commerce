@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductAttributeValue;
+use App\Models\UserAddress;
 use Mollie\Laravel\Facades\Mollie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -61,6 +62,7 @@ class OrderController extends Controller
 
         try {
             $user = Auth::guard('api')->user();
+            $address = UserAddress::where('id', $request->address_id);
             $orderData = $request->validated();
             $cartTotal = 0;
 
@@ -159,11 +161,11 @@ class OrderController extends Controller
                     "givenName" => $user->first_name ?? 'John',
                     "familyName" => $user->last_name ?? 'Doe',
                     "email" => $user->email ?? 'test@example.com',
-                    // "streetAndNumber" => "Teststraat 1",
-                    // "city" => "Amsterdam",
-                    // "region" => "NH",
-                    // "postalCode" => "1000AA",
-                    "country" => "NL"
+                    "streetAndNumber" => $address->street ?? '',
+                    "city" => $address->city ?? '',
+                    "region" => $address->address_line ?? '',
+                    "postalCode" => $address->postal_code ?? '',
+                    "country" => $address->country ?? 'NL',
                 ],
                 "locale" => "nl_NL",
                 "lines" => [
