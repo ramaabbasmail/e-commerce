@@ -165,7 +165,7 @@ class OrderController extends Controller
                     "city" => $address->city ?? '',
                     "region" => $address->address_line ?? '',
                     "postalCode" => $address->postal_code ?? '',
-                    "country" => $address->country ?? 'NL',
+                    "country" =>  'NL',
                 ],
                 "locale" => "nl_NL",
                 "lines" => [
