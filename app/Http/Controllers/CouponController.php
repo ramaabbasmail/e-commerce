@@ -14,6 +14,12 @@ class CouponController extends Controller
     use ApiResponseTrait;
     public function index(Request $request)
     {
+
+        Coupon::where('is_active', true)
+            ->whereDate('end_date', '<', now())
+            ->update(['is_active' => false]);
+
+
         $coupons = Coupon::query();
 
         if ($request->has('is_active')) {

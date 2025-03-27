@@ -41,6 +41,7 @@ class OrderController extends Controller
         if ($coupon->discount_type === 'percentage') {
             $discountAmount = ($request->cart_total * $coupon->discount_value) / 100;
         } elseif ($coupon->discount_type === 'amount') {
+
             $discountAmount = min($coupon->discount_value, $request->cart_total);
         }
 
