@@ -168,8 +168,8 @@ class OrderController extends Controller
 
                 "lines" => [
                     [
-                        "name" => "Order #{$order->id}",
-                        "description" => "Your full order from Amigos Home",
+                        "type" => "physical",
+                        "sku" => "order-{$order->id}",
                         "quantity" => 1,
                         "unitPrice" => [
                             "currency" => "EUR",
@@ -183,9 +183,11 @@ class OrderController extends Controller
                         "vatAmount" => [
                             "currency" => "EUR",
                             "value" => "0.00",
-                        ]
+                        ],
+                        "description" => "Full order for Amigos Home"
                     ]
                 ]
+
 
             ]);
 
