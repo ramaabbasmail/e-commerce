@@ -165,6 +165,7 @@ class OrderController extends Controller
                     "postalCode" => "1000AA",
                     "country" => "NL"
                 ],
+
                 "lines" => [
                     [
                         "name" => "Order #{$order->id}",
@@ -178,13 +179,14 @@ class OrderController extends Controller
                             "currency" => "EUR",
                             "value" => number_format($finalTotal, 2, '.', ''),
                         ],
-                        "vatRate" => "00.00",
+                        "vatRate" => "0.00",
                         "vatAmount" => [
                             "currency" => "EUR",
                             "value" => "0.00",
                         ]
                     ]
                 ]
+
             ]);
 
 
