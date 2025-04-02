@@ -279,6 +279,7 @@ class OrderController extends Controller
         $query = Order::with([
             'user:id,name,email',
             'address',
+            'coupon',
             'items.product:id,title,price',
 
         ])
@@ -317,11 +318,11 @@ class OrderController extends Controller
     {
         return [
             'id' => $order->id,
-            'user' => [
+            'user' =>  $order->user ? [
                 'id' => $order->user->id,
                 'name' => $order->user->name,
                 'email' => $order->user->email,
-            ],
+            ] : null,
             'address' => $order->address ? [
                 'country' => $order->address->country,
                 'city' => $order->address->city,
@@ -329,7 +330,11 @@ class OrderController extends Controller
                 'postal_code' => $order->address->postal_code,
                 'address_line' => $order->address->address_line,
             ] : null,
-
+            'coupon' =>  $order->coupon ? [
+                'code' => $order->coupon->code,
+                'discount_type' => $order->coupon->discount_type,
+                'discount_value' => $order->coupon->discount_value,
+            ] : null,
             'total_price' => $order->total_price,
             'discount_amount' => $order->discount_amount,
             'final_price' => $order->final_price,
@@ -346,14 +351,15 @@ class OrderController extends Controller
                     ->get();
 
                 return [
-                    'product' => [
+                    'product' => $item->product ? [
+
                         'id' => $item->product->id,
                         'title' => $item->product->title,
                         'price' => $item->product->price,
-                    ],
+                    ] : null,
                     'attributes' => $attributeDetails->map(function ($value) {
                         return [
-                            'id' => $value->id,
+                            'id' => $value?->id,
                             'attribute_name_en' => optional($value->attribute)->name_en,
                             'attribute_name_nl' => optional($value->attribute)->name_nl,
                             'text' => $value->text_value,
@@ -377,6 +383,7 @@ class OrderController extends Controller
 
         $query = Order::with([
             'items.product:id,title,price',
+            'coupon'
         ])->where('user_id', $user->id);
 
 
