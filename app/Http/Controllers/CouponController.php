@@ -103,4 +103,10 @@ class CouponController extends Controller
             return $this->errorResponse('coupons', 'coupon_update_failed', 500);
         }
     }
+    public function destroy($id)
+    {
+        $coupon = Coupon::findOrFail($id);
+        $coupon->delete();
+        return $this->successResponse(['coupon' => $coupon], 'coupons', 'Coupon soft deleted successfully.');
+    }
 }

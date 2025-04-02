@@ -88,6 +88,7 @@ Route::middleware(CheckAdminToken::class)->group(function () {
     Route::get('/coupons', [CouponController::class, 'index']);
     Route::patch('/coupons/{id}/deactivate', [CouponController::class, 'deactivate']);
     Route::put('/coupons/{id}', [CouponController::class, 'update']);
+    Route::delete('/coupons/{id}', [CouponController::class, 'destroy']);
 
     Route::get('/orders', [OrderController::class, 'index']);
     Route::patch('/orders/{order}/status', [OrderController::class, 'updateStatus']);
