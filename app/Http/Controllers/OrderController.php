@@ -422,7 +422,7 @@ class OrderController extends Controller
 
         $request->validate([
             'status' => 'required|in:pending,processing,shipped,completed,canceled',
-            'shipped_at' => 'nullable|string'
+            'shipped_at' => 'nullable|string|in:08:00 - 12:00,12:00 - 16:00,16:00 - 20:00'
         ]);
         $newStatus = $request->status;
         $currentStatus = $order->order_status;
