@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use App\Http\Requests\StoreOrderRequest;
+use App\Mail\OrderStatusUpdated;
 use App\Models\Notification;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -15,6 +16,7 @@ use App\Models\UserAddress;
 use Mollie\Laravel\Facades\Mollie;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 
 class OrderController extends Controller
 {
@@ -415,25 +417,32 @@ class OrderController extends Controller
 
         $request->validate([
             'status' => 'required|in:pending,processing,shipped,completed,canceled',
+            'shipped_at' => 'nullable|string|in:08:00 - 12:00,12:00 - 16:00,16:00 - 20:00'
         ]);
-
         $newStatus = $request->status;
         $currentStatus = $order->order_status;
-
         $transitions = [
             'pending' => ['processing', 'canceled'],
             'processing' => ['shipped', 'canceled'],
             'shipped' => ['completed'],
         ];
-
         if (!isset($transitions[$currentStatus]) || !in_array($newStatus, $transitions[$currentStatus])) {
 
             return $this->errorResponse('orders', 'invalid_status_transition', 422);
         }
 
-        $order->update([
-            'order_status' => $newStatus
-        ]);
+        $updateData = [
+            'order_status' => $newStatus,
+        ];
+        if ($newStatus === 'shipped') {
+            if (!$request->filled('shipped_at')) {
+                return $this->errorResponse('orders', 'shipped_at_required', 422);
+            }
+            $updateData['shipped_at'] = $request->shipped_at;
+        }
+        $order->update($updateData);
+
+
 
         Notification::create([
             'user_id' => $order->user_id,
@@ -442,7 +451,7 @@ class OrderController extends Controller
             'type' => 'order',
         ]);
 
-
+        Mail::to($order->user->email)->send(new OrderStatusUpdated($order, $newStatus));
         return $this->successResponse([
             'order_id' => $order->id,
             'new_status' => $newStatus,

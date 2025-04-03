@@ -19,7 +19,8 @@ class Order extends Model
         'final_price',
         'payment_status',
         'order_status',
-        'payment_id'
+        'payment_id',
+        'shipped_at'
     ];
 
     public function user()
