@@ -12,11 +12,11 @@
         We’ll notify you once it’s shipped.
     </p>
 
-    <div style="margin-top: 30px; text-align: center;">
+    {{-- <div style="margin-top: 30px; text-align: center;">
         <a href="{{ url('/') }}"
             style="padding: 12px 24px; background-color: #007BFF; color: #fff; text-decoration: none; border-radius: 6px; font-weight: bold;">View
             Your Orders</a>
-    </div>
+    </div> --}}
 
     <p style="font-size: 14px; color: #666; margin-top: 40px; text-align: center;">
         Thank you for shopping with us!<br>

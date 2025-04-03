@@ -352,12 +352,13 @@ class AuthController extends Controller
             'users_count' => \App\Models\User::count(),
             'categories_count' => \App\Models\Category::count(),
             'products_count' => \App\Models\Product::count(),
-            'orders_count' => \App\Models\Order::count(),
+            'orders_count' => \App\Models\Order::where('payment_status', 'paid')->count(),
             'reviews_count' => \App\Models\Review::count(),
             'coupons_count' => \App\Models\Coupon::where('is_active', 1)->count(),
             'sections_count' => \App\Models\Section::count(),
             'sliders_count' => \App\Models\ImageSlider::where('is_active', 1)->count(),
             'notifications_count' => \App\Models\Notification::count(),
+            'order_amount' => \App\Models\Order::where('payment_status', 'paid')->sum('final_price'),
         ], 'dashboard', 'dashboard_summary_retrieved_successfully');
     }
 }
