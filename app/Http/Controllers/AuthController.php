@@ -21,26 +21,64 @@ class AuthController extends Controller
 {
     use ApiResponseTrait;
 
+    // public function register(RegisterRequest $request)
+    // {
+    //     $validated = $request->validated();
+
+    //     $user = User::create([
+    //         'name' => $validated['name'],
+    //         'email' => $validated['email'],
+    //         'phone_number' => $validated['phone_number'],
+    //         'country' => $validated['country'],
+    //         'password' => Hash::make($validated['password']),
+    //         'terms_accepted' => $validated['terms_accepted'],
+    //         'type' => 'cutomer'
+    //     ]);
+    //     $token = $user->createToken('Access Token')->accessToken;
+
+    //     $user->updateQuietly(['email_verified_at' => now()]);
+
+    //     return $this->successResponse([
+    //         'user' => $user,
+    //         'token' => $token,
+    //     ], 'auth', 'login_success');
+    //     // $otpService = app(OtpService::class);
+
+    //     // $otp = $otpService->generateOtp($user->id);
+    //     // $otpService->sendOtpEmail($user, $otp);
+
+    //     // return $this->successResponse([], 'auth', 'otp_sent');
+    // }
     public function register(RegisterRequest $request)
     {
-        $validated = $request->validated();
+        DB::beginTransaction();
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone_number' => $validated['phone_number'],
-            'country' => $validated['country'],
-            'password' => Hash::make($validated['password']),
-            'terms_accepted' => $validated['terms_accepted'],
-            'type' => 'cutomer'
-        ]);
+        try {
+            $validated = $request->validated();
 
-        $otpService = app(OtpService::class);
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone_number' => $validated['phone_number'],
+                'country' => $validated['country'],
+                'password' => Hash::make($validated['password']),
+                'terms_accepted' => $validated['terms_accepted'],
+                'type' => 'customer',
+            ]);
 
-        $otp = $otpService->generateOtp($user->id);
-        // $otpService->sendOtpEmail($user, $otp);
+            $user->updateQuietly(['email_verified_at' => now()]);
+            $token = $user->createToken('Access Token')->accessToken;
 
-        return $this->successResponse([], 'auth', 'otp_sent');
+            DB::commit();
+
+            return $this->successResponse([
+                'user' => $user,
+                'token' => $token,
+            ], 'auth', 'login_success');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            return $this->errorResponse('Registration failed.', 500, $e->getMessage());
+        }
     }
 
     public function getProfile(Request $request)
