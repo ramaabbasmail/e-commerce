@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\OrderConfirmed;
+use App\Mail\OrderFailed;
 use App\Models\Coupon;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
@@ -239,6 +241,7 @@ class OrderController extends Controller
                 $item->product->decrement('quantity', $item->quantity);
             }
             $this->createOrderNotification($order, 'Order Processing', "Your order #{$order->id} is now being processed.");
+            Mail::to($order->user->email)->send(new OrderConfirmed($order));
             $statusUpdated = true;
         } elseif ($payment->isCanceled() || $payment->isExpired() || $payment->isFailed()) {
             $order->update([
@@ -246,6 +249,7 @@ class OrderController extends Controller
                 'payment_status' => 'failed',
             ]);
             $this->createOrderNotification($order, 'Order Canceled', "Your order #{$order->id} has been canceled.");
+            Mail::to($order->user->email)->send(new OrderFailed($order, 'failed'));
             $statusUpdated = true;
         } elseif ($payment->refunds()->count() > 0) {
             $order->update([
@@ -253,6 +257,7 @@ class OrderController extends Controller
                 'payment_status' => 'refunded',
             ]);
             $this->createOrderNotification($order, 'Order Refunded', "Your order #{$order->id} has been refunded.");
+            Mail::to($order->user->email)->send(new OrderFailed($order, 'refunded'));
             $statusUpdated = true;
         }
 
