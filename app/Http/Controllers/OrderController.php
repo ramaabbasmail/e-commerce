@@ -161,16 +161,16 @@ class OrderController extends Controller
                 "metadata" => [
                     "order_id" => $order->id,
                 ],
-                // "billingAddress" => [
-                //     "givenName" => $user->first_name ?? 'John',
-                //     "familyName" => $user->last_name ?? 'Doe',
-                //     "email" => $user->email ?? 'test@example.com',
-                //     "streetAndNumber" => $address->street . ' ' . $address->house_number,
-                //     "city" => $address->city ?? '',
-                //     "region" => $address->address_line ?? '',
-                //     "postalCode" => $address->postal_code ?? '',
-                //     "country" =>  'NL',
-                // ],
+                "billingAddress" => [
+                    "givenName" => $user->first_name ?? 'John',
+                    "familyName" => $user->last_name ?? 'Doe',
+                    "email" => $user->email ?? 'test@example.com',
+                    "streetAndNumber" => $address->street . ' ' . $address->house_number,
+                    "city" => $address->city ?? '',
+                    "region" => $address->address_line ?? '',
+                    "postalCode" => $address->postal_code ?? '',
+                    "country" =>  'NL',
+                ],
                 "locale" => "nl_NL",
                 "lines" => [
                     [
