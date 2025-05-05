@@ -27,7 +27,8 @@ class Product extends Model
         'discount',
         'delivery_time_min',
         'delivery_time_max',
-        'delivery_time_unit'
+        'delivery_time_unit',
+        'views',
 
     ];
     protected $dates = ['deleted_at'];

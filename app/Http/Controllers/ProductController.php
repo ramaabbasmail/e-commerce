@@ -47,14 +47,16 @@ class ProductController extends Controller
                 'created_at',
                 'delivery_time_min',
                 'delivery_time_max',
-                'delivery_time_unit'
+                'delivery_time_unit',
+                'views'
             )
                 ->find($request->product_id);
 
             if (!$product) {
                 return $this->errorResponse('product_not_found', 'luxury_market', 404);
             }
-
+            $product->increment('views');
+            $product->refresh();
             return $this->successResponse([
                 'product' => [
                     'id' => $product->id,
@@ -69,7 +71,8 @@ class ProductController extends Controller
                     'delivery_time_min' => $product->delivery_time_min,
                     'delivery_time_max' => $product->delivery_time_max,
                     'delivery_time_unit' => $product->delivery_time_unit,
-
+                    'views'        => $product->views,
+                    'review_count' => $product->review_count,
                     'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
                     'created_at' => $product->created_at,
@@ -151,7 +154,8 @@ class ProductController extends Controller
                 'created_at',
                 'delivery_time_min',
                 'delivery_time_max',
-                'delivery_time_unit'
+                'delivery_time_unit',
+                'views'
             );
         $order = $request->get('order', 'desc');
         $products = $products->orderBy('created_at', $order);
@@ -179,6 +183,8 @@ class ProductController extends Controller
                     'delivery_time_max' => $product->delivery_time_max,
                     'delivery_time_unit' => $product->delivery_time_unit,
                     'description' => $product->description,
+                    'views'        => $product->views,
+                    'review_count' => $product->review_count,
                     'images' => $product->images->pluck('image_path', 'id'),
                     'category' => $product->category,
                     'is_favorite' => $user ? Favorite::where('user_id', $user->id)
