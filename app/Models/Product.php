@@ -38,6 +38,7 @@ class Product extends Model
         return [
 
             'deleted_at' => 'datetime',
+            'views'    => 'integer',
         ];
     }
 
